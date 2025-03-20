@@ -1,6 +1,7 @@
 <template>
     <aui-select-lazy
         clearable
+        data-cy="aui-select-voucher"
         store-getter="invoices/filteredInvoiceRecipients"
         store-action="invoices/loadInvoiceRecipients"
         :store-action-params="{
