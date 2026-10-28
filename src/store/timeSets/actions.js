@@ -1,4 +1,5 @@
 import _ from 'lodash'
+import { createdEntity } from 'src/api/created-entity'
 import {
     apiDownloadFile, apiGet, apiPost, apiPut
 } from 'src/api/ngcpAPI'
@@ -36,10 +37,11 @@ export async function createTimeSet (context, payload) {
     if (payload.calendarfile) {
         formData.append('calendarfile', payload.calendarfile)
     }
-    await apiPost({
+    const res = await apiPost({
         resource: 'timesets',
         data: formData
     })
+    return createdEntity('timesets', res)
 }
 
 export async function updateTimeSet (context, payload) {

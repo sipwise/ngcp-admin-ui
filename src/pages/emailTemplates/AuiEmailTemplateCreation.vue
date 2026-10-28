@@ -41,9 +41,9 @@ export default {
             createEmailTemplate: WAIT_PAGE
         }),
         async create (data) {
-            await this.createEmailTemplate(data)
+            const entity = await this.createEmailTemplate(data)
             showGlobalSuccessMessage(this.$t('Email Template created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

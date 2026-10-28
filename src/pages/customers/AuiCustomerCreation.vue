@@ -41,9 +41,9 @@ export default {
             createCustomer: WAIT_PAGE
         }),
         async create (data) {
-            await this.createCustomer(data)
+            const entity = await this.createCustomer(data)
             showGlobalSuccessMessage(this.$t('Customer created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

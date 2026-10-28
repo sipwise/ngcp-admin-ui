@@ -1,16 +1,17 @@
 import saveAs from 'file-saver'
+import { createdEntity } from 'src/api/created-entity'
 import {
     apiGet,
     apiGetPaginatedList,
     apiPatchReplace,
     apiPost,
-    apiPostMinimal,
     apiPut
 } from 'src/api/ngcpAPI'
 import { createEmptyTxtFile } from 'src/helpers/file'
 
 export async function createReseller ({ commit }, data) {
-    return apiPostMinimal({ resource: 'v2/resellers', data })
+    const res = await apiPost({ resource: 'v2/resellers', data })
+    return createdEntity('v2/resellers', res)
 }
 
 export async function updateReseller (context, payload) {

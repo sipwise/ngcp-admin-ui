@@ -162,6 +162,25 @@ the mixin's current behavior, swap the import in the file you're converting,
 and leave the mixin alone. Delete a mixin only once its last consumer has
 converted.
 
+**Some features have two ways to call them, one per style.** Example: going
+back to the previous form after creating something (the creation session).
+
+| Component style   | How to call it                                                                 |
+|-------------------|--------------------------------------------------------------------------------|
+| Options API       | `this.$auiGoToPrevForm(entity)` and `mapGetters('creationSession', ['previousForm'])` |
+| `<script setup>`  | `const { goToPrevForm, hasPreviousForm } = useCreationSession()`               |
+
+- **Why two ways:** `<script setup>` has no `this`, and it may not call
+  `useStore()` (rule 1). So it needs the composable.
+- **They do the same thing:** the composable just calls the global and the
+  getter. Don't add logic to the composable. If something must change, change
+  the plugin or the store, so both ways get it.
+- **Which one to use:** the one that matches the file you're in. When you
+  convert a page to `<script setup>`, switch to the composable.
+- **When to remove the old way:** when no Options API file uses
+  `$auiGoToPrevForm` any more. Then move its code into the composable and
+  delete the global.
+
 Quick Swap list:
 
 - `mapState`/`mapGetters`/`mapActions`/`mapMutations` or a store-touching mixin

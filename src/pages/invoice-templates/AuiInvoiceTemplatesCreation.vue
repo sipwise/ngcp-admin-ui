@@ -27,6 +27,7 @@
 import AuiFormActionsCreation from 'components/AuiFormActionsCreation'
 import AuiNewInvoiceTemplate from 'components/edit-forms/AuiNewInvoiceTemplate'
 import AuiBaseAddPage from 'pages/AuiBaseAddPage'
+import { useCreationSession } from 'src/composables/useCreationSession'
 import { useInvoiceTemplates } from 'src/composables/useInvoiceTemplates'
 import { showGlobalSuccessMessage } from 'src/helpers/ui'
 import { computed } from 'vue'
@@ -39,12 +40,17 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { loading, createInvoiceTemplate } = useInvoiceTemplates()
+const { hasPreviousForm, goToPrevForm } = useCreationSession()
 
 const resellerId = computed(() => route.params.id ? Number(route.params.id) : null)
 
 async function create (data) {
-    await createInvoiceTemplate(data)
+    const entity = await createInvoiceTemplate(data)
     showGlobalSuccessMessage(t('Invoice template created successfully'))
+    if (hasPreviousForm.value) {
+        await goToPrevForm(entity)
+        return
+    }
     await router.push(resellerId.value
         ? { name: 'resellerDetailsInvoiceTemplates', params: { id: resellerId.value } }
         : { name: 'invoiceTemplateList' })

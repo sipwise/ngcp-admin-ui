@@ -23,6 +23,10 @@ export default {
         formData: {
             type: Object,
             default: undefined
+        },
+        field: {
+            type: String,
+            default: undefined
         }
     },
     methods: {
@@ -31,7 +35,8 @@ export default {
             await this.$auiGoToNextForm({
                 fromPath: this.$route.path,
                 toPath,
-                formData: this.formData
+                formData: this.formData,
+                field: this.field
             })
         }
     }

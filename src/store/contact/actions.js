@@ -1,11 +1,14 @@
-import { apiPostMinimal, apiPutMinimal } from 'src/api/ngcpAPI'
+import { createdEntity } from 'src/api/created-entity'
+import { apiPost, apiPutMinimal } from 'src/api/ngcpAPI'
 
 export async function createCustomerContact ({ commit }, data) {
-    return apiPostMinimal({ resource: 'customercontacts', data })
+    const res = await apiPost({ resource: 'customercontacts', data })
+    return createdEntity('customercontacts', res)
 }
 
 export async function createSystemContact ({ commit }, data) {
-    return apiPostMinimal({ resource: 'systemcontacts', data })
+    const res = await apiPost({ resource: 'systemcontacts', data })
+    return createdEntity('systemcontacts', res)
 }
 
 export async function updateCustomerContact ({ commit }, data) {

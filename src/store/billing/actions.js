@@ -1,3 +1,4 @@
+import { createdEntity } from 'src/api/created-entity'
 import {
     apiGet,
     apiPatch,
@@ -8,10 +9,11 @@ import {
 import { ajaxDownloadCsv, ajaxPost } from 'src/api/ngcpPanelAPI'
 
 export async function createBillingProfile ({ commit }, data) {
-    return await apiPost({
+    const res = await apiPost({
         resource: 'billingprofiles',
         data
     })
+    return createdEntity('billingprofiles', res)
 }
 
 // TODO: is should be replaced with an appropriate new API endpoint
@@ -69,10 +71,11 @@ export async function loadBillingProfile ({ commit }, billingProfileId) {
     })
 }
 export async function createBillingZones ({ commit }, data) {
-    return await apiPost({
+    const res = await apiPost({
         resource: 'billingzones',
         data
     })
+    return createdEntity('billingzones', res)
 }
 export async function updateBillingZones ({ commit }, data) {
     return await apiPut({
@@ -82,10 +85,11 @@ export async function updateBillingZones ({ commit }, data) {
     })
 }
 export async function createProfilePackages ({ commit }, data) {
-    return await apiPost({
+    const res = await apiPost({
         resource: 'profilepackages',
         data
     })
+    return createdEntity('profilepackages', res)
 }
 export async function updateProfilePackages ({ commit }, data) {
     return apiPut({

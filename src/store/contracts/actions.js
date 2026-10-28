@@ -1,4 +1,5 @@
 import _ from 'lodash'
+import { createdEntity } from 'src/api/created-entity'
 import {
     apiGetList,
     apiGetPaginatedList,
@@ -98,10 +99,11 @@ export async function createContract ({ commit }, data) {
         ]
         delete data.billing_profile_id
     }
-    await apiPost({
+    const res = await apiPost({
         resource: 'contracts',
         data
     })
+    return createdEntity('contracts', res)
 }
 
 export async function updateContract ({ commit }, data) {

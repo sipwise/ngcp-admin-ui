@@ -46,9 +46,9 @@ export default {
             createBillingZones: WAIT_PAGE
         }),
         async create (data) {
-            await this.createBillingZones(data)
+            const entity = await this.createBillingZones(data)
             showGlobalSuccessMessage(this.$t('Billing Zones created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

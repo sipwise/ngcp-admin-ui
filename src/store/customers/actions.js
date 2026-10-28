@@ -1,4 +1,5 @@
 import saveAs from 'file-saver'
+import { createdEntity } from 'src/api/created-entity'
 import {
     apiDelete,
     apiGet,
@@ -25,10 +26,11 @@ export async function createCustomer ({ commit }, data) {
         ]
         delete data.billing_profile_id
     }
-    await apiPost({
+    const res = await apiPost({
         resource: 'customers',
         data
     })
+    return createdEntity('customers', res)
 }
 
 export async function updateCustomer (context, payload) {

@@ -40,9 +40,9 @@ export default {
             createTimeSet: WAIT_PAGE
         }),
         async create (data) {
-            await this.createTimeSet(data)
+            const entity = await this.createTimeSet(data)
             showGlobalSuccessMessage(this.$t('Time Set entry successfully created'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

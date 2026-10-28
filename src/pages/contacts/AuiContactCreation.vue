@@ -48,13 +48,11 @@ export default {
             createSystemContact: WAIT_PAGE
         }),
         async create (data) {
-            if (this.hasReseller) {
-                await this.createCustomerContact(data)
-            } else {
-                await this.createSystemContact(data)
-            }
+            const entity = this.hasReseller
+                ? await this.createCustomerContact(data)
+                : await this.createSystemContact(data)
             showGlobalSuccessMessage(this.$t('Contact created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

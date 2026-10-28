@@ -41,9 +41,9 @@ export default {
             createProfilePackages: WAIT_PAGE
         }),
         async create (data) {
-            await this.createProfilePackages(data)
+            const entity = await this.createProfilePackages(data)
             showGlobalSuccessMessage(this.$t('Profile Packages created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

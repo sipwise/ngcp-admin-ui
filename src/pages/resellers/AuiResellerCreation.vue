@@ -41,9 +41,9 @@ export default {
             createReseller: WAIT_PAGE
         }),
         async create (data) {
-            await this.createReseller(data)
+            const entity = await this.createReseller(data)
             showGlobalSuccessMessage(this.$t('Reseller created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

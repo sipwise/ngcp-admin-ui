@@ -1,3 +1,4 @@
+import { createdEntity } from 'src/api/created-entity'
 import {
     apiDownloadFile,
     apiGet,
@@ -14,11 +15,12 @@ export async function createDeviceModel ({ commit }, payload) {
         }
     }
     const formData = formDataPayload(payload)
-    return await apiPost({
+    const res = await apiPost({
         resource: 'pbxdevicemodels',
         data: formData,
         config
     })
+    return createdEntity('pbxdevicemodels', res)
 }
 function formDataPayload (payload) {
     const formData = new FormData()
@@ -200,11 +202,12 @@ export async function createDeviceConfiguration ({ commit }, payload) {
             version: payload.version
         }
     }
-    return await apiPost({
+    const res = await apiPost({
         resource: 'pbxdeviceconfigs',
         data: payload.content,
         config
     })
+    return createdEntity('pbxdeviceconfigs', res)
 }
 export async function getDeviceConfigfiles ({ commit }, payload) {
     const res = await apiGet({

@@ -48,9 +48,9 @@ export default {
             createContract: WAIT_PAGE
         }),
         async create (data) {
-            await this.createContract(data)
+            const entity = await this.createContract(data)
             showGlobalSuccessMessage(this.$t('Contract created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

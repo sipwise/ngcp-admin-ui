@@ -41,9 +41,9 @@ export default {
             createDeviceConfiguration: WAIT_PAGE
         }),
         async create (data) {
-            await this.createDeviceConfiguration(data)
+            const entity = await this.createDeviceConfiguration(data)
             showGlobalSuccessMessage(this.$t('Device configuration created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }

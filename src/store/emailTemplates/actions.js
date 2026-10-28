@@ -1,3 +1,4 @@
+import { createdEntity } from 'src/api/created-entity'
 import { apiPost, apiPut } from 'src/api/ngcpAPI'
 
 export async function updateEmailTemplate ({ commit }, data) {
@@ -18,5 +19,6 @@ export async function createEmailTemplate ({ commit }, data) {
         from_email: data.fromEmail
     }
 
-    return apiPost({ resource: 'emailtemplates', data: payload })
+    const res = await apiPost({ resource: 'emailtemplates', data: payload })
+    return createdEntity('emailtemplates', res)
 }

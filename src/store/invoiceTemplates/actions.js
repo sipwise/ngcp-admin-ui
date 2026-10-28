@@ -1,8 +1,10 @@
+import { createdEntity } from 'src/api/created-entity'
 import * as invoiceTemplatesApi from 'src/api/invoice-templates'
 import { buildInvoiceTemplatePayload } from 'src/helpers/invoice-templates'
 
 export async function createInvoiceTemplate ({ commit }, payload) {
-    return invoiceTemplatesApi.createInvoiceTemplate(buildInvoiceTemplatePayload(payload))
+    const res = await invoiceTemplatesApi.createInvoiceTemplate(buildInvoiceTemplatePayload(payload))
+    return createdEntity(invoiceTemplatesApi.INVOICE_TEMPLATES_RESOURCE, res)
 }
 
 export async function updateInvoiceTemplate ({ commit }, { id, operations }) {

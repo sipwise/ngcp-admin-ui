@@ -4,12 +4,12 @@ function isCreationPath (path) {
 
 export default {
     install (app, { store, router }) {
-        async function goToNextForm ({ fromPath, toPath, formData }) {
-            store.commit('creationSession/goToNextForm', { fromPath, toPath, formData })
+        async function goToNextForm ({ fromPath, toPath, formData, field }) {
+            store.commit('creationSession/goToNextForm', { fromPath, toPath, formData, field })
             await router.push({ path: toPath })
         }
-        async function goToPrevForm () {
-            store.commit('creationSession/goToPrevForm')
+        async function goToPrevForm (entity) {
+            store.commit('creationSession/goToPrevForm', { entity })
             const prevPath = store.state.creationSession.currentFromPath
             const originPath = store.state.creationSession.originPath
             if (prevPath) {

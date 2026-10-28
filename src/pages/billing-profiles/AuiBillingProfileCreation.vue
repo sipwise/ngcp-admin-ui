@@ -41,9 +41,9 @@ export default {
             createBillingProfile: WAIT_PAGE
         }),
         async create (data) {
-            await this.createBillingProfile(data)
+            const entity = await this.createBillingProfile(data)
             showGlobalSuccessMessage(this.$t('Billing profile created successfully'))
-            await this.$auiGoToPrevForm()
+            await this.$auiGoToPrevForm(entity)
         }
     }
 }
