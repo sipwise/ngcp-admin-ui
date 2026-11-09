@@ -13,7 +13,11 @@
                 :disable="$attrs.disable"
             />
         </template>
-        {{ value }}
+        <aui-data-table-highlighted-text
+            :highlighted="highlighted"
+            :highlighted-text="value"
+            :search-term="searchTerm"
+        />
         <q-popup-edit
             v-if="!$attrs.disable"
             v-slot="scope"
@@ -46,10 +50,14 @@
 </template>
 
 <script>
+import AuiDataTableHighlightedText from 'components/data-table/AuiDataTableHighlightedText'
 import AuiSelectLazy from 'components/input/AuiSelectLazy'
 export default {
     name: 'AuiDataTableEditSelectLazy',
-    components: { AuiSelectLazy },
+    components: {
+        AuiDataTableHighlightedText,
+        AuiSelectLazy
+    },
     props: {
         column: {
             type: Object,
@@ -61,6 +69,14 @@ export default {
         },
         value: {
             type: [String, Number],
+            default: undefined
+        },
+        highlighted: {
+            type: Boolean,
+            default: false
+        },
+        searchTerm: {
+            type: String,
             default: undefined
         }
     },

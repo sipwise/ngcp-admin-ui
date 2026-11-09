@@ -7,7 +7,8 @@
         store-action="contracts/filterContracts"
         :store-action-params="{
             isReseller: isReseller,
-            isSippeering: isSippeering
+            isSippeering: isSippeering,
+            includeContractId: includeContractId
         }"
         :load-initially="false"
         v-bind="$attrs"
@@ -39,6 +40,10 @@ export default {
         isSippeering: {
             type: Boolean,
             default: false
+        },
+        includeContractId: {
+            type: Number,
+            default: null
         }
     }
 }

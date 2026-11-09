@@ -15,6 +15,7 @@
                 v-model="scope.value"
                 dense
                 :is-reseller="isReseller"
+                :include-contract-id="includeContractId"
             />
         </q-popup-edit>
     </div>
@@ -38,6 +39,10 @@ export default {
         isReseller: {
             type: Boolean,
             default: false
+        },
+        includeContractId: {
+            type: Number,
+            default: null
         },
         resource: {
             type: String,

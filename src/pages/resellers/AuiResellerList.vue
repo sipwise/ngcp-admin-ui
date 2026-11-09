@@ -55,6 +55,7 @@
                     :label="props.row.contract_id + ''"
                     :value="props.row.contract_id"
                     :is-reseller="true"
+                    :include-contract-id="props.row.contract_id"
                     :resource="'resellers'"
                     @save="$refs.dataTable.patchField('contract_id', $event.value, props)"
                 />

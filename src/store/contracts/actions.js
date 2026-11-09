@@ -1,47 +1,54 @@
 import _ from 'lodash'
 import {
     apiGetList,
+    apiGetPaginatedList,
     apiPatchReplace,
     apiPost,
     apiPutMinimal
 } from 'src/api/ngcpAPI'
-import { ajaxFetchTable } from 'src/api/ngcpPanelAPI'
-
-const columns = [
-    'id',
-    'external_id',
-    'contact_email',
-    'product_name',
-    'billing_profile_name',
-    'status'
-]
 
 export async function fetchContracts ({ commit }, options) {
-    return ajaxFetchTable('/contract/ajax', columns, options)
+    return apiGetPaginatedList({
+        resource: 'contracts',
+        resourceSearchField: 'contact_email',
+        resourceSearchWildcard: 'suffix',
+        filter: options.filter,
+        resourceDefaultFilters: options.resourceDefaultFilters
+    }, options.pagination)
 }
 
-export async function fetchResellerContracts ({ commit }, options) {
-    return ajaxFetchTable('/reseller/ajax_contract', columns, options)
-}
-export async function fetchPeeringContracts ({ commit }, options) {
-    return ajaxFetchTable('/contract/peering/ajax', columns, options)
+// Free contracts only, plus the edited reseller's current one
+function resellerAssignedFilters (includeContractId) {
+    return {
+        reseller_assigned: 0,
+        ...(includeContractId ? { include_id: includeContractId } : {})
+    }
 }
 
 export async function filterContracts ({ commit, dispatch }, filter) {
     const filterObj = (typeof filter === 'object') ? filter : { filter }
 
-    let api = 'contracts/fetchContracts'
+    let type
     if (filterObj?.isReseller) {
-        api = 'contracts/fetchResellerContracts'
+        type = 'reseller'
     } else if (filterObj?.isSippeering) {
-        api = 'contracts/fetchPeeringContracts'
+        type = 'sippeering'
     }
 
     const page = filterObj.page ?? 1
     const rowsPerPage = filterObj.rows ?? 10
+    // Options read "<id> - <email>", so a numeric search looks up the contract id
+    const search = String(filterObj.filter ?? '').trim()
+    const isIdSearch = /^\d+$/.test(search)
 
-    const contracts = await dispatch(api, {
-        filter: filterObj.filter,
+    const contracts = await dispatch('contracts/fetchContracts', {
+        filter: isIdSearch ? undefined : filterObj.filter,
+        resourceDefaultFilters: {
+            expand: 'contact_id',
+            ...(type ? { type } : {}),
+            ...(filterObj?.isReseller ? resellerAssignedFilters(filterObj.includeContractId) : {}),
+            ...(isIdSearch ? { id: search } : {})
+        },
         pagination: {
             sortBy: 'id',
             descending: false,
@@ -51,7 +58,7 @@ export async function filterContracts ({ commit, dispatch }, filter) {
         }
     }, { root: true })
     commit('filterContracts', {
-        contracts: _.get(contracts, 'aaData', []),
+        contracts: contracts.items,
         page
     })
 }

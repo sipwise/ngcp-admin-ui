@@ -22,6 +22,7 @@
                     dense
                     data-cy="aui-select-contract"
                     :is-reseller="true"
+                    :include-contract-id="initialFormData?.contract_id ?? null"
                     :initial-option="initialContractOption"
                     :disable="loading"
                     :error="hasFieldError('contract_id')"

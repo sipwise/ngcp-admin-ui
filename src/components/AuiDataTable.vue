@@ -238,7 +238,7 @@
                             :row="props.row"
                             :value="props.value"
                             :disable="isColumnDisabled(props)"
-                            :highlighted="hasTableFilter && (props.col.field === tableFilterCriteria || resourceType === 'ajax')"
+                            :highlighted="isColumnHighlighted(props.col)"
                             :search-term="tableFilter"
                             @save="saveTableCellInput($event.column.name, $event.value, props)"
                         />
@@ -249,7 +249,7 @@
                             :row="props.row"
                             :value="props.value"
                             :disable="isColumnDisabled(props)"
-                            :highlighted="hasTableFilter && (props.col.field === tableFilterCriteria || resourceType === 'ajax')"
+                            :highlighted="isColumnHighlighted(props.col)"
                             :search-term="tableFilter"
                             @save="saveTableCellInput($event.column.name, $event.value, props)"
                         />
@@ -260,6 +260,8 @@
                             :row="props.row"
                             :value="props.value"
                             :disable="isColumnDisabled(props)"
+                            :highlighted="isColumnHighlighted(props.col)"
+                            :search-term="tableFilter"
                             @save="saveTableCellInput($event.column.componentField, $event.value, props)"
                         />
                         <template
@@ -328,7 +330,7 @@
                     </template>
                     <aui-data-table-highlighted-text
                         v-else
-                        :highlighted="hasTableFilter && (props.col.field === tableFilterCriteria || resourceType === 'ajax')"
+                        :highlighted="isColumnHighlighted(props.col)"
                         :highlighted-text="formatColumn(props)"
                         :search-term="tableFilter"
                     />
@@ -927,6 +929,16 @@ export default {
         ...mapActions('dataTable', [
             'patchResource'
         ]),
+        isColumnHighlighted (col) {
+            if (!this.hasTableFilter) {
+                return false
+            }
+            if (this.resourceType === 'ajax') {
+                return true
+            }
+
+            return [col.field, col.name].includes(this.tableFilterCriteria)
+        },
         handleRowClick (row, rowIndex) {
             if (!this.onRowClickSelect) {
                 return
