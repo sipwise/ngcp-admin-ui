@@ -58,6 +58,22 @@
                     @keyup.enter="submit"
                 />
             </aui-base-form-field>
+            <aui-base-form-field
+                v-if="isGdmsModel"
+            >
+                <q-input
+                    v-model.trim="formData.serial_number"
+                    clearable
+                    dense
+                    :label="$t('Serial Number')"
+                    data-cy="pbx-serial-number"
+                    :error="hasFieldError('serial_number')"
+                    :error-message="getFieldError('serial_number')"
+                    :disable="loading"
+                    @update:model-value="validateField('serial_number')"
+                    @keyup.enter="submit"
+                />
+            </aui-base-form-field>
         </template>
         <aui-pbx-device-config
             :image="deviceImage"
@@ -70,7 +86,10 @@
 
 <script>
 import useValidate from '@vuelidate/core'
-import { required } from '@vuelidate/validators'
+import {
+    maxLength,
+    required
+} from '@vuelidate/validators'
 import AuiBaseFormField from 'components/AuiBaseFormField'
 import AuiPbxDeviceConfig from 'components/AuiPbxDeviceConfig'
 import AuiSelectDeviceProfiles from 'components/AuiSelectDeviceProfiles'
@@ -101,7 +120,8 @@ export default {
         return {
             v$: useValidate(),
             deviceImage: null,
-            linerange: []
+            linerange: [],
+            bootstrapMethod: null
         }
     },
     validations () {
@@ -116,7 +136,10 @@ export default {
                 },
                 station_name: {
                     required
-                }
+                },
+                serial_number: this.isGdmsModel
+                    ? { maxLength: maxLength(64) }
+                    : {}
             }
         }
     },
@@ -127,8 +150,13 @@ export default {
                 profile_id: this.initialFormData?.profile_id || null,
                 identifier: this.initialFormData?.identifier || null,
                 station_name: this.initialFormData?.station_name || null,
+                serial_number: this.initialFormData?.serial_number || null,
                 lines: this.initialFormData?.lines || []
             }
+        },
+        // the serial number is only used by Grandstream GDMS models
+        isGdmsModel () {
+            return this.bootstrapMethod === 'redirect_grandstream_gdms'
         }
     },
     watch: {
@@ -137,8 +165,15 @@ export default {
             async handler (profileId) {
                 const profile = await this.getDeviceProfile(profileId)
                 const deviceId = profile?.device_id
-                this.deviceImage = deviceId ? await this.getPbxDeviceImage(deviceId) : null
-                this.linerange = deviceId ? (await this.getDeviceModel(deviceId))?.linerange || [] : []
+                const deviceImage = deviceId ? await this.getPbxDeviceImage(deviceId) : null
+                const model = deviceId ? await this.getDeviceModel(deviceId) : null
+                // another profile was selected in the meantime
+                if (profileId !== this.formData.profile_id) {
+                    return
+                }
+                this.deviceImage = deviceImage
+                this.linerange = model?.linerange || []
+                this.bootstrapMethod = model?.bootstrap_method || null
             }
         }
     },
@@ -148,6 +183,14 @@ export default {
             'getDeviceModel',
             'getDeviceProfile'
         ]),
+        getSubmitData () {
+            const data = this.cloneCurrentData()
+            // a hidden serial number keeps the value the device already has
+            if (!this.isGdmsModel) {
+                data.serial_number = this.initialFormData?.serial_number ?? null
+            }
+            return data
+        },
         handleConfigUpdate (lines) {
             this.formData.lines = lines
         },

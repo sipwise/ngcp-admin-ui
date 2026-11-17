@@ -299,6 +299,7 @@
                     :clearable="field.clearable"
                     :data-cy="field.dataCy || `aui-pbxdevicemodel-${field.name}`"
                     :label="field.label"
+                    :hint="field.hint"
                     :error="hasFieldError(field.name)"
                     :error-message="getFieldError(field.name)"
                     :disable="loading"
@@ -312,6 +313,7 @@
                     :autocomplete="field.password ? 'new-password' : undefined"
                     :data-cy="field.dataCy || `aui-pbxdevicemodel-${field.name}`"
                     :label="field.label"
+                    :hint="field.hint"
                     :error="hasFieldError(field.name)"
                     :error-message="getFieldError(field.name)"
                     :disable="loading"
@@ -412,6 +414,10 @@ export default {
                 { label: 'D-Series', value: 'D-Series' },
                 { label: 'M-Series', value: 'M-Series' },
                 { label: 'MSC-Series', value: 'MSC-Series' }
+            ],
+            gdmsServerOptions: [
+                { label: 'EU (eu.gdms.cloud)', value: 'eu.gdms.cloud' },
+                { label: 'US (www.gdms.cloud)', value: 'www.gdms.cloud' }
             ]
         }
     },
@@ -567,6 +573,42 @@ export default {
                         password: true
                     }
                 ],
+                redirect_grandstream_gdms: [
+                    bootstrapUri,
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_user',
+                        label: this.$t('GDMS Username')
+                    },
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_password',
+                        label: this.$t('GDMS Password'),
+                        password: true
+                    },
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_client_id',
+                        label: this.$t('GDMS API Client ID')
+                    },
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_client_secret',
+                        label: this.$t('GDMS API Client Secret'),
+                        password: true
+                    },
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_server',
+                        label: this.$t('GDMS Region'),
+                        options: this.gdmsServerOptions
+                    },
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_org_id',
+                        label: this.$t('GDMS Organization ID'),
+                        hint: this.$t('Empty = default organization')
+                    },
+                    {
+                        name: 'bootstrap_config_redirect_grandstream_gdms_site_id',
+                        label: this.$t('GDMS Site ID'),
+                        hint: this.$t('Empty = default site')
+                    }
+                ],
                 redirect_ale: [
                     bootstrapUri,
                     {
@@ -625,6 +667,13 @@ export default {
                 bootstrap_config_redirect_snom_product_family: this.initialFormData?.bootstrap_config_redirect_snom_product_family ?? '',
                 bootstrap_config_redirect_grandstream_user: this.initialFormData?.bootstrap_config_redirect_grandstream_user ?? '',
                 bootstrap_config_redirect_grandstream_password: this.initialFormData?.bootstrap_config_redirect_grandstream_password ?? '',
+                bootstrap_config_redirect_grandstream_gdms_user: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_user ?? '',
+                bootstrap_config_redirect_grandstream_gdms_password: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_password ?? '',
+                bootstrap_config_redirect_grandstream_gdms_client_id: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_client_id ?? '',
+                bootstrap_config_redirect_grandstream_gdms_client_secret: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_client_secret ?? '',
+                bootstrap_config_redirect_grandstream_gdms_server: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_server ?? 'eu.gdms.cloud',
+                bootstrap_config_redirect_grandstream_gdms_org_id: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_org_id ?? '',
+                bootstrap_config_redirect_grandstream_gdms_site_id: this.initialFormData?.bootstrap_config_redirect_grandstream_gdms_site_id ?? '',
                 bootstrap_config_redirect_ale_user: this.initialFormData?.bootstrap_config_redirect_ale_user ?? '',
                 bootstrap_config_redirect_ale_password: this.initialFormData?.bootstrap_config_redirect_ale_password ?? '',
                 front_image: this.images?.front_image,

@@ -36,7 +36,11 @@ export function bootstrapMethodOptions () {
         },
         {
             value: 'redirect_grandstream',
-            label: i18n.global.t('Grandstream')
+            label: i18n.global.t('Grandstream GAPS (deprecated)')
+        },
+        {
+            value: 'redirect_grandstream_gdms',
+            label: i18n.global.t('Grandstream GDMS')
         },
         {
             value: 'redirect_ale',

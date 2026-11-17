@@ -94,6 +94,13 @@ export default {
                     ]
                 },
                 {
+                    name: 'serial_number',
+                    label: this.$t('Serial Number'),
+                    field: 'serial_number',
+                    sortable: true,
+                    align: 'left'
+                },
+                {
                     name: 'profile',
                     label: this.$t('Device Profile'),
                     field: 'profile_id_expand.name',
