@@ -49,7 +49,8 @@ export async function updateInvoiceTemplateContent (id, content) {
 
 export async function getInvoiceTemplatePreview (id) {
     const res = await apiGet({
-        path: `${INVOICE_TEMPLATES_RESOURCE}/${id}/@preview`,
+        resource: INVOICE_TEMPLATES_RESOURCE,
+        resourceId: id,
         config: {
             headers: {
                 Accept: 'application/pdf',
@@ -63,7 +64,7 @@ export async function getInvoiceTemplatePreview (id) {
 
 export async function getInvoiceTemplateVars (id) {
     const res = await apiGet({
-        path: `${INVOICE_TEMPLATES_RESOURCE}/${id}/@vars`
+        path: `${INVOICE_TEMPLATES_RESOURCE}/${id}/vars`
     })
     return res.data
 }

@@ -66,14 +66,14 @@ export function unescapeInvoiceTemplateDirectives (svgContent) {
 const DATE_NOW_KEY = 'date_now()'
 
 /**
- * Flattens the response of `GET .../:id/@vars` into the list of expressions usable in a template,
+ * Flattens the response of `GET .../:id/vars` into the list of expressions usable in a template,
  * e.g. { customer: { id: 1 } } -> { path: 'customer.id', expression: '[% customer.id %]', example: '1' }
  *
  * Nested objects are walked recursively and their keys joined with dots. Arrays are skipped because
  * the rest-api only accepts plain dotted paths (no indexes) in a `[% ... %]` directive. The special
  * `date_now()` key is kept as it is, as its value is already the expression to use.
  *
- * @param {Object|null} vars response body of the `@vars` endpoint
+ * @param {Object|null} vars response body of the `vars` endpoint
  * @returns {{ path: string, expression: string, example: string }[]}
  */
 export function flattenInvoiceTemplateVars (vars) {
