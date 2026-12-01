@@ -37,6 +37,7 @@
                             :options="productOptions"
                             style="border: 1px solid var(--q-color-primary)"
                             :label="$t('Product')"
+                            data-cy="customer-product"
                             no-wrap
                             no-caps
                             spread
@@ -70,6 +71,7 @@
                                 <aui-create-button
                                     :to="{ name: 'contactCreateCustomer' }"
                                     :label="$t('Create Contact')"
+                                    data-cy="aui-create-contact"
                                     :form-data="formData"
                                 />
                             </template>
@@ -176,6 +178,7 @@
                             v-model="formData.subscriber_email_template_id"
                             :initial-option="subscriberEmailTemplateInitialOptions"
                             :label="$t('Subscriber Creation Email Template')"
+                            data-cy="aui-select-subscriberCreationEmailTemplate"
                             store-generator-name="selectLazy/emailTemplatesList"
                             :store-action-params="{
                                 resellerId: (contact || resellerId) ? contact?.reseller_id || resellerId : null
@@ -192,6 +195,7 @@
                                 <aui-create-button
                                     :to="{ name: 'emailTemplateCreation' }"
                                     :label="$t('Create Template')"
+                                    data-cy="aui-create-subscriberCreationEmailTemplate"
                                     :form-data="formData"
                                 />
                             </template>
@@ -202,6 +206,7 @@
                             v-model="formData.passreset_email_template_id"
                             :initial-option="passwordResetEmailTemplateInitialOptions"
                             :label="$t('Password Reset Email Template')"
+                            data-cy="aui-select-passwordResetEmailTemplate"
                             store-generator-name="selectLazy/emailTemplatesList"
                             :store-action-params="{
                                 resellerId: (contact || resellerId) ? contact?.reseller_id || resellerId : null
@@ -218,6 +223,7 @@
                                 <aui-create-button
                                     :to="{ name: 'emailTemplateCreation' }"
                                     :label="$t('Create Template')"
+                                    data-cy="aui-create-passwordResetEmailTemplate"
                                     :form-data="formData"
                                 />
                             </template>
@@ -228,6 +234,7 @@
                             v-model="formData.invoice_email_template_id"
                             :initial-option="invoiceEmailTemplateInitialOptions"
                             :label="$t('Invoice Email Template')"
+                            data-cy="aui-select-invoiceEmailTemplate"
                             store-generator-name="selectLazy/emailTemplatesList"
                             :store-action-params="{
                                 resellerId: (contact || resellerId) ? contact?.reseller_id || resellerId : null
@@ -244,6 +251,7 @@
                                 <aui-create-button
                                     :to="{ name: 'emailTemplateCreation' }"
                                     :label="$t('Create Template')"
+                                    data-cy="aui-create-invoiceEmailTemplate"
                                     :form-data="formData"
                                 />
                             </template>
@@ -254,6 +262,7 @@
                             v-model="formData.invoice_template_id"
                             :initial-option="invoiceTemplateInitialOptions"
                             :label="$t('Invoice Template')"
+                            data-cy="aui-select-invoiceTemplate"
                             store-generator-name="selectLazy/invoiceTemplatesList"
                             :store-action-params="{
                                 resellerId: (contact || resellerId) ? contact?.reseller_id || resellerId : null
@@ -270,6 +279,7 @@
                                 <aui-create-button
                                     :to="{ name: 'invoiceTemplateCreation' }"
                                     :label="$t('Create Template')"
+                                    data-cy="aui-create-invoiceTemplate"
                                     :form-data="formData"
                                 />
                             </template>
@@ -320,6 +330,7 @@
                                 <aui-create-button
                                     :to="{ name: 'billingProfileCreation' }"
                                     :label="$t('Create Billing Profile')"
+                                    data-cy="aui-create-billing-profile"
                                     :form-data="formData"
                                 />
                             </template>
@@ -330,6 +341,7 @@
                             v-model="formData.profile_package_id"
                             :initial-option="profilePackageInitialOptions"
                             :label="$t('Profile Package')"
+                            data-cy="aui-select-profile-package"
                             store-generator-name="selectLazy/profilePackagesList"
                             :store-action-params="{
                                 resellerId: (contact || resellerId) ? contact?.reseller_id || resellerId : null
@@ -348,6 +360,7 @@
                                 <aui-create-button
                                     :to="{ name: 'billingProfilePackageCreation' }"
                                     :label="$t('Create Profile Package')"
+                                    data-cy="aui-create-profile-package"
                                     :form-data="formData"
                                 />
                             </template>
@@ -375,6 +388,7 @@
                         >
                             <q-btn
                                 :label="$t('Schedule Billing Profile')"
+                                data-cy="customer-scheduled-billingprofile"
                                 color="primary"
                                 icon="add"
                                 size="sm"
