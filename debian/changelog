@@ -1,3 +1,10 @@
+ngcp-admin-ui (13.5.1.94+0~mr13.5.1.94) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [530721a] MT#66764 add more missing data-cys for create customer page
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Tue, 01 Dec 2026 14:36:32 +0100
+
 ngcp-admin-ui (13.5.1.93+0~mr13.5.1.93) unstable; urgency=medium
 
   [ Debora Crescenzo ]
