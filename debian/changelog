@@ -1,3 +1,11 @@
+ngcp-admin-ui (26.0.1.60+0~mr26.0.1.60) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [8c79592] MT#66764 Fix customer care permissions
+  * [8f48998] MT#66853 Save the picked contract in the reseller list
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Tue, 01 Dec 2026 16:39:05 +0100
+
 ngcp-admin-ui (26.0.1.59+0~mr26.0.1.59) unstable; urgency=medium
 
   [ Nico Schedel ]
