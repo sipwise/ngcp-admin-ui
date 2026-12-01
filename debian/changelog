@@ -1,3 +1,13 @@
+ngcp-admin-ui (26.3.1.14+0~mr26.3.1.14) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [d2c2b8c] MT#66764 Fix customer care permissions
+
+  [ Nico Schedel ]
+  * [f966218] MT#66764 add more missing data-cys for create customer page
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Tue, 01 Dec 2026 12:36:03 +0100
+
 ngcp-admin-ui (26.3.1.13+0~mr26.3.1.13) unstable; urgency=medium
 
   [ Debora Crescenzo ]
