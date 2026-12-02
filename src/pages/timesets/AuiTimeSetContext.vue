@@ -1,7 +1,7 @@
 <template>
     <aui-context-aware-page
         :resource-relations="resourceRelations"
-        default-sub-context-route="timeSetEdit"
+        :default-sub-context-route="defaultSubContextRoute"
         :context-name="({ resourceObject }) => {
             if (resourceObject) {
                 return String('#' + resourceObject.id + ' - ' + resourceObject.name)
@@ -26,6 +26,9 @@ export default {
         AuiContextAwarePage
     },
     computed: {
+        defaultSubContextRoute () {
+            return this.$aclCan('update', 'entity.timesets') ? 'timeSetEdit' : 'timeSetEvents'
+        },
         resourceRelations () {
             return {
                 reseller_id: {
