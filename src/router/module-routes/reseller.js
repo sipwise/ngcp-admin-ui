@@ -352,6 +352,10 @@ export default [
                     path: 'time-sets',
                     component: () => import('pages/reseller-details/AuiResellerDetailsTimeSets'),
                     meta: {
+                        $p: {
+                            operation: 'read',
+                            resource: 'entity.timesets'
+                        },
                         get label () {
                             return i18n.global.t('Time Sets')
                         },
@@ -404,7 +408,7 @@ export default [
                     component: () => import('pages/Proxy'),
                     meta: {
                         $p: {
-                            operation: 'update',
+                            operation: 'read',
                             resource: 'entity.timesets'
                         },
                         get label () {

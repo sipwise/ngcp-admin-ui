@@ -418,6 +418,16 @@ export default {
                 }
             }
         },
+        timesets: {
+            $p: {
+                read: true
+            },
+            columns: {
+                $p: {
+                    read: true
+                }
+            }
+        },
         maliciouscalls: {
             $p: {
                 read: true
