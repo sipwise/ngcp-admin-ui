@@ -19,6 +19,7 @@
             :deletable="true"
             deletion-subject="name"
             :show-header="false"
+            :show-more-menu="true"
             :row-actions="rowActions"
             :search-criteria-config="[
                 {
@@ -27,27 +28,17 @@
                     component: 'input'
                 }
             ]"
-        >
-            <template #row-more-menu="props">
-                <aui-popup-menu-item
-                    v-if="$aclCan('update', 'entity.timesets')"
-                    icon="fas fa-download"
-                    :label="$t('Download')"
-                    @click="downloadTimeSet(props.row.id)"
-                />
-            </template>
-        </aui-data-table>
+        />
     </aui-base-sub-context>
 </template>
 
 <script>
 import AuiDataTable from 'components/AuiDataTable'
-import AuiPopupMenuItem from 'components/AuiPopupMenuItem'
 import AuiBaseSubContext from 'pages/AuiBaseSubContext'
 import { mapActions, mapState } from 'vuex'
 export default {
     name: 'AuiResellerDetailsTimeSets',
-    components: { AuiBaseSubContext, AuiPopupMenuItem, AuiDataTable },
+    components: { AuiBaseSubContext, AuiDataTable },
     data () {
         return {
         }
@@ -79,9 +70,19 @@ export default {
         ...mapActions('timeSets', [
             'downloadTimeSet'
         ]),
-        rowActions () {
+        rowActions ({ row }) {
             return [
-                'timeSetEvents'
+                'timeSetEvents',
+                {
+                    id: 'resellerDetailsTimeSetDownload',
+                    color: 'primary',
+                    icon: 'fas fa-download',
+                    label: this.$t('Download'),
+                    visible: this.$aclCan('read', 'entity.timesets'),
+                    click: () => {
+                        this.downloadTimeSet(row.id)
+                    }
+                }
             ]
         }
     }
