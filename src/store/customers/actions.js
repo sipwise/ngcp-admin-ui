@@ -30,7 +30,7 @@ export async function createCustomer ({ commit }, data) {
         resource: 'customers',
         data
     })
-    return createdEntity('customers', res)
+    return createdEntity('customers', res, { expand: 'contact_id' })
 }
 
 export async function updateCustomer (context, payload) {

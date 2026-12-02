@@ -1,28 +1,39 @@
 import { apiFetchEntity } from 'src/api/ngcpAPI'
 
 export function idFromLocation (res) {
-    return String(res?.headers?.location ?? '').split('/').pop() || null
+    // a v2 POST creating several items points Location to the collection, without an id
+    return String(res?.headers?.location ?? '').match(/\/(\d+)\/?$/)?.[1] ?? null
 }
 
-export async function fetchCreatedEntity (resource, res) {
-    const id = idFromLocation(res)
+export function entityFromBody (res) {
+    const body = res?.data
+    if (body?.id) {
+        return body
+    }
+    const items = body?.data
+    if (Array.isArray(items) && items.length === 1 && items[0]?.id) {
+        return items[0]
+    }
+    return null
+}
+
+export async function fetchCreatedEntity (resource, res, config) {
+    const bodyEntity = entityFromBody(res)
+    const id = bodyEntity?.id ?? idFromLocation(res)
     if (!id) {
         return null
     }
     try {
-        return await apiFetchEntity(resource, id)
+        return await apiFetchEntity(resource, id, config)
     } catch (e) {
-        return { id: Number(id) }
+        return bodyEntity ?? { id: Number(id) }
     }
 }
 
-/**
- * Entity created by a POST: the response body when it carries the representation
- * (Prefer: return=representation), otherwise fetched through the Location header.
- */
-export async function createdEntity (resource, res) {
-    if (res?.data?.id) {
-        return res.data
+export async function createdEntity (resource, res, { expand } = {}) {
+    const bodyEntity = entityFromBody(res)
+    if (bodyEntity && !expand) {
+        return bodyEntity
     }
-    return fetchCreatedEntity(resource, res)
+    return fetchCreatedEntity(resource, res, expand ? { params: { expand } } : undefined)
 }

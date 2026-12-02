@@ -2,8 +2,7 @@ export default function () {
     return {
         currentFromPath: null,
         currentFormData: null,
-        currentField: null,
-        currentCreatedEntity: null,
+        currentCreatedEntities: {},
         forms: [],
         active: false,
         originPath: null

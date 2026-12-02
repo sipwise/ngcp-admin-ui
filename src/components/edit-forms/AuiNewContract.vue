@@ -59,6 +59,7 @@
                                     #after
                                 >
                                     <aui-create-button
+                                        field="contact_id"
                                         :to="{ name: 'contactCreateSystem' }"
                                         :label="$t('Create Contact')"
                                         :form-data="formData"
@@ -216,6 +217,7 @@
                                     #after
                                 >
                                     <aui-create-button
+                                        field="billing_profile_id"
                                         :to="{ name: 'billingProfileCreation' }"
                                         :label="$t('Create Billing Profile')"
                                         :form-data="formData"
@@ -344,6 +346,7 @@ import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
 import AuiInputDateTimePeriod from 'components/input/AuiInputDateTimePeriod'
 import AuiSelectLazy from 'components/input/AuiSelectLazy'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import { prepareBillingProfileFormData } from 'src/helpers/billing-profile'
 import baseFormMixin from 'src/mixins/base-form'
 import { mapGetters } from 'vuex'
@@ -387,6 +390,9 @@ export default {
             default: null
         }
     },
+    setup () {
+        return useCreatedEntity()
+    },
     data () {
         return {
             v$: useValidate()
@@ -428,17 +434,19 @@ export default {
             'customerStatusOptions'
         ]),
         contactInitialOption () {
-            if (this.contact) {
+            const contact = this.contact ?? this.createdEntityFor('contact_id')
+            if (contact) {
                 return {
-                    label: this.contact.email,
-                    value: this.contact.id
+                    label: contact.email,
+                    value: contact.id
                 }
             }
             return null
         },
         billingProfileInitialOption () {
-            if (this.billingProfile) {
-                return createBillingProfileOption(this.billingProfile)
+            const billingProfile = this.billingProfile ?? this.createdEntityFor('billing_profile_id')
+            if (billingProfile) {
+                return createBillingProfileOption(billingProfile)
             }
             return null
         },

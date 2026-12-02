@@ -1,10 +1,10 @@
 <template>
     <aui-base-sub-context>
         <template
-            #default="props"
+            #default
         >
             <aui-new-billing-fees
-                :initial-form-data="props.initialFormData"
+                :initial-form-data="initialFormData"
                 :loading="$waitPage($wait)"
                 :billing-profile-id="billingProfileContextResourceId"
                 @submit="create"
@@ -29,6 +29,7 @@ import AuiNewBillingFees from 'components/edit-forms/AuiNewBillingFees'
 import AuiBaseSubContext from 'pages/AuiBaseSubContext'
 import { WAIT_PAGE } from 'src/constants'
 import { showGlobalSuccessMessage } from 'src/helpers/ui'
+import creationSession from 'src/mixins/creation-session'
 import billingProfileContextMixin from 'src/mixins/data-context-pages/billing-profile'
 import { mapWaitingActions } from 'vue-wait'
 export default {
@@ -39,6 +40,7 @@ export default {
         AuiNewBillingFees
     },
     mixins: [
+        creationSession,
         billingProfileContextMixin
     ],
     methods: {

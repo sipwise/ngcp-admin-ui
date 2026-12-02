@@ -41,6 +41,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="customer_id"
                             :to="{ name: 'customerCreation' }"
                             :label="$t('Create Customer')"
                             :form-data="formData"
@@ -61,6 +62,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="package_id"
                             :to="{ name: 'billingProfilePackageCreation' }"
                             :label="$t('Create Profile Package')"
                             :form-data="formData"
@@ -186,6 +188,7 @@ import AuiSelectProfilePackage from 'components/AuiSelectProfilePackage'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiCreateResellerButton from 'components/buttons/AuiCreateResellerButton'
 import AuiResellerForm from 'components/edit-forms/AuiResellerForm'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import resellerFormMixin from 'src/mixins/reseller-form'
 export default {
     name: 'AuiNewBillingVoucher',
@@ -216,6 +219,9 @@ export default {
             default: null
         }
     },
+    setup () {
+        return useCreatedEntity()
+    },
     data () {
         return {
             resetCustomer: false,
@@ -237,10 +243,11 @@ export default {
             }
         },
         initialProfilePackageOptions () {
-            if (this.package) {
+            const profilePackage = this.package ?? this.createdEntityFor('package_id')
+            if (profilePackage) {
                 return {
-                    label: `${this.package.id} - ${this.package.name}`,
-                    value: this.package.id
+                    label: `${profilePackage.id} - ${profilePackage.name}`,
+                    value: profilePackage.id
                 }
             }
             return null
@@ -290,10 +297,15 @@ export default {
             }
         },
         getInitialCustomerOptions () {
-            if (!this.resetCustomer && this.customer && this.contact) {
+            if (this.resetCustomer) {
+                return null
+            }
+            const customer = this.customer ?? this.createdEntityFor('customer_id')
+            const contact = this.contact ?? customer?.contact_id_expand
+            if (customer && contact) {
                 return {
-                    label: `${this.customer.id} - ${this.contact.email}`,
-                    value: this.customer.id
+                    label: `${customer.id} - ${contact.email}`,
+                    value: customer.id
                 }
             }
             if (!this.resetCustomer && this.customer?.status === 'terminated') {

@@ -7,6 +7,7 @@
         store-getter="resellers/filteredResellerOptions"
         store-action="resellers/filterResellers"
         :load-initially="false"
+        :initial-option="initialOption ?? createdResellerOption"
         v-bind="$attrs"
     >
         <template
@@ -21,12 +22,26 @@
     </aui-select-lazy>
 </template>
 
-<script>
+<script setup>
 import AuiSelectLazy from 'components/input/AuiSelectLazy'
-export default {
-    name: 'AuiSelectReseller',
-    components: {
-        AuiSelectLazy
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
+import { computed } from 'vue'
+
+defineOptions({ name: 'AuiSelectReseller' })
+
+defineProps({
+    initialOption: {
+        type: Object,
+        default: null
     }
-}
+})
+
+const { createdEntityFor } = useCreatedEntity()
+
+const createdResellerOption = computed(() => {
+    const reseller = createdEntityFor('reseller_id')
+    return reseller
+        ? { label: reseller.name, value: reseller.id }
+        : null
+})
 </script>

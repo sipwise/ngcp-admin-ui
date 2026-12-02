@@ -31,6 +31,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="billing_zone_id"
                             :to="{ name: 'billingZoneCreation' }"
                             :label="$t('Create Zones')"
                             :form-data="formData"
@@ -314,6 +315,7 @@ import AuiFormFieldGroupHeadline from 'components/AuiFormFieldGroupHeadline'
 import AuiSelectZone from 'components/AuiSelectZone'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import { idAndZoneLabel } from 'src/filters/resource'
 import baseFormMixin from 'src/mixins/base-form'
 import { mapGetters } from 'vuex'
@@ -336,6 +338,9 @@ export default {
             type: Number,
             default: null
         }
+    },
+    setup () {
+        return useCreatedEntity()
     },
     data () {
         return {
@@ -439,10 +444,11 @@ export default {
             }
         },
         zoneInitialOption () {
-            return this.zones
+            const zones = this.zones ?? this.createdEntityFor('billing_zone_id')
+            return zones
                 ? {
-                    label: idAndZoneLabel(this.zones),
-                    value: this.zones.id
+                    label: idAndZoneLabel(zones),
+                    value: zones.id
                 }
                 : null
         }

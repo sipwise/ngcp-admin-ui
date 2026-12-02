@@ -83,6 +83,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="time_set_id"
                             :to="{ name: 'timeSetCreation' }"
                             :label="$t('Create Time Set')"
                             :form-data="formData"
@@ -144,6 +145,7 @@ import AuiSelectTimeSet from 'components/AuiSelectTimeSet'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiCreateResellerButton from 'components/buttons/AuiCreateResellerButton'
 import AuiResellerForm from 'components/edit-forms/AuiResellerForm'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import resellerFormMixin from 'src/mixins/reseller-form'
 import { mapGetters } from 'vuex'
 export default {
@@ -165,6 +167,9 @@ export default {
             type: Object,
             default: null
         }
+    },
+    setup () {
+        return useCreatedEntity()
     },
     computed: {
         ...mapGetters('ncosLevels', [
@@ -196,10 +201,11 @@ export default {
             }
         },
         initialTimeSetOption () {
-            return this.timeset
+            const timeset = this.timeset ?? this.createdEntityFor('time_set_id')
+            return timeset
                 ? {
-                    label: `${this.timeset.id} - ${this.timeset.name}`,
-                    value: this.timeset.id
+                    label: `${timeset.id} - ${timeset.name}`,
+                    value: timeset.id
                 }
                 : null
         }

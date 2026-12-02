@@ -31,6 +31,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="contract_id"
                             :to="{ name: 'contractCreatePeering' }"
                             :label="$t('Create Contract')"
                             :form-data="formData"
@@ -78,6 +79,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="time_set_id"
                             :to="{ name: 'timeSetCreation' }"
                             :label="$t('Create Time Set')"
                             :form-data="formData"
@@ -110,6 +112,7 @@ import AuiSelectContract from 'components/AuiSelectContract'
 import AuiSelectTimeSet from 'components/AuiSelectTimeSet'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import baseFormMixin from 'src/mixins/base-form'
 import { mapGetters } from 'vuex'
 export default {
@@ -131,6 +134,9 @@ export default {
             type: Object,
             default: null
         }
+    },
+    setup () {
+        return useCreatedEntity()
     },
     data () {
         return {
@@ -154,19 +160,21 @@ export default {
             'peeringPriorityOptions'
         ]),
         initialContractOptions () {
-            if (this.contract) {
+            const contract = this.contract ?? this.createdEntityFor('contract_id')
+            if (contract) {
                 return {
-                    label: `${this.contract.id} - ${this.contract.contact_id_expand?.email}`,
-                    value: this.contract.id
+                    label: `${contract.id} - ${contract.contact_id_expand?.email}`,
+                    value: contract.id
                 }
             }
             return null
         },
         initialTimeSetOption () {
-            return this.timeset
+            const timeset = this.timeset ?? this.createdEntityFor('time_set_id')
+            return timeset
                 ? {
-                    label: `${this.timeset.id} - ${this.timeset.name}`,
-                    value: this.timeset.id
+                    label: `${timeset.id} - ${timeset.name}`,
+                    value: timeset.id
                 }
                 : null
         },

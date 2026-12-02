@@ -43,6 +43,7 @@
                             #after
                         >
                             <aui-create-button
+                                field="customer_id"
                                 :to="{ name: 'customerCreation' }"
                                 :label="$t('Create Customer')"
                                 :form-data="formData"
@@ -117,6 +118,7 @@ import AuiSelectPbxCustomer from 'components/AuiSelectPbxCustomer'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiCreateResellerButton from 'components/buttons/AuiCreateResellerButton'
 import AuiResellerForm from 'components/edit-forms/AuiResellerForm'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import resellerFormMixin from 'src/mixins/reseller-form'
 import { mapGetters } from 'vuex'
 export default {
@@ -143,6 +145,9 @@ export default {
             type: Number,
             default: null
         }
+    },
+    setup () {
+        return useCreatedEntity()
     },
     data () {
         return {
@@ -193,10 +198,16 @@ export default {
             }
         },
         getInitialCustomerOptions () {
-            if (!this.resetCustomer && this.initialFormData?.customer_id && this.initialFormData?.customer_email) {
+            if (this.resetCustomer) {
+                return null
+            }
+            const customerId = this.initialFormData?.customer_id
+            const customerEmail = this.initialFormData?.customer_email ??
+                this.createdEntityFor('customer_id')?.contact_id_expand?.email
+            if (customerId && customerEmail) {
                 return {
-                    label: `${this.initialFormData?.customer_id} - ${this.initialFormData?.customer_email}`,
-                    value: this.initialFormData?.customer_id
+                    label: `${customerId} - ${customerEmail}`,
+                    value: customerId
                 }
             }
             if (!this.resetCustomer && this.initialFormData?.customer_id && this.initialFormData?.customer_status === 'terminated') {

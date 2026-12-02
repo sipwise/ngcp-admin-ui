@@ -30,6 +30,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="device_id"
                             :to="{ name: 'deviceManagementModelCreation' }"
                             :label="$t('Create device model')"
                             data-cy="aui-create-pbxdevicemodel"
@@ -94,6 +95,7 @@ import AuiSelectDeviceModels from 'components/AuiSelectDeviceModels'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
 import AuiInputFile from 'components/input/AuiInputFile'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import baseFormMixin from 'src/mixins/base-form'
 export default {
     name: 'AuiNewDeviceManagementFirmware',
@@ -114,6 +116,9 @@ export default {
             type: File,
             default: null
         }
+    },
+    setup () {
+        return useCreatedEntity()
     },
     data () {
         return {
@@ -137,10 +142,11 @@ export default {
     },
     computed: {
         initialDeviceModelOptions () {
-            if (this.device) {
+            const device = this.device ?? this.createdEntityFor('device_id')
+            if (device) {
                 return {
-                    label: `${this.device.id} - ${this.device.vendor} - ${this.device.model}`,
-                    value: this.device.id
+                    label: `${device.id} - ${device.vendor} - ${device.model}`,
+                    value: device.id
                 }
             }
             return null

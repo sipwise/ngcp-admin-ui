@@ -32,6 +32,7 @@
                         #after
                     >
                         <aui-create-button
+                            field="contract_id"
                             :to="{ name: 'contractCreateReseller' }"
                             :label="$t('Create Contract')"
                             :form-data="formData"
@@ -75,6 +76,7 @@ import AuiSelectContract from 'components/AuiSelectContract'
 import AuiSelectionResellerStatus from 'components/AuiSelectionResellerStatus'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import baseFormMixin from 'src/mixins/base-form'
 export default {
     name: 'AuiNewReseller',
@@ -104,6 +106,9 @@ export default {
             default: false
         }
     },
+    setup () {
+        return useCreatedEntity()
+    },
     data () {
         return {
             v$: useValidate()
@@ -123,10 +128,12 @@ export default {
     },
     computed: {
         initialContractOption () {
-            if (this.contract && this.contact) {
+            const contract = this.contract ?? this.createdEntityFor('contract_id')
+            const contact = this.contact ?? contract?.contact_id_expand
+            if (contract && contact) {
                 return {
-                    label: `${this.contract.id} - ${this.contact.email}`,
-                    value: this.contract.id
+                    label: `${contract.id} - ${contact.email}`,
+                    value: contract.id
                 }
             }
             return null

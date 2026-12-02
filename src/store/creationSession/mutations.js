@@ -1,13 +1,20 @@
+function selectedEntities (createdEntities, formData) {
+    return Object.fromEntries(
+        Object.entries(createdEntities ?? {}).filter(([field, entity]) => formData?.[field] === entity.id)
+    )
+}
+
 export function goToNextForm (state, { fromPath, toPath, formData, field }) {
+    const createdEntities = selectedEntities(state.currentCreatedEntities, formData)
     state.currentFromPath = null
     state.currentFormData = null
-    state.currentField = null
-    state.currentCreatedEntity = null
+    state.currentCreatedEntities = {}
     state.forms.push({
         toPath,
         fromPath,
         formData,
-        field
+        field,
+        createdEntities
     })
 }
 
@@ -19,21 +26,20 @@ export function goToPrevForm (state, { entity } = {}) {
         state.currentFormData = hasCreatedEntity
             ? { ...session.formData, [session.field]: entity.id }
             : session.formData
-        state.currentField = hasCreatedEntity ? session.field : null
-        state.currentCreatedEntity = hasCreatedEntity ? entity : null
+        state.currentCreatedEntities = hasCreatedEntity
+            ? { ...session.createdEntities, [session.field]: entity }
+            : { ...session.createdEntities }
     } else {
         state.currentFromPath = null
         state.currentFormData = null
-        state.currentField = null
-        state.currentCreatedEntity = null
+        state.currentCreatedEntities = {}
     }
 }
 
 export function enterSession (state, { originPath = null }) {
     state.currentFromPath = null
     state.currentFormData = null
-    state.currentField = null
-    state.currentCreatedEntity = null
+    state.currentCreatedEntities = {}
     state.forms = []
     state.active = true
     state.originPath = originPath
@@ -42,8 +48,7 @@ export function enterSession (state, { originPath = null }) {
 export function leaveSession (state) {
     state.currentFromPath = null
     state.currentFormData = null
-    state.currentField = null
-    state.currentCreatedEntity = null
+    state.currentCreatedEntities = {}
     state.forms = []
     state.active = false
     state.originPath = null
@@ -55,7 +60,6 @@ export function formToForm (state, { fromPath, toPath }) {
         const session = state.forms.pop()
         state.currentFromPath = session.fromPath
         state.currentFormData = session.formData
-        state.currentField = null
-        state.currentCreatedEntity = null
+        state.currentCreatedEntities = { ...session.createdEntities }
     }
 }

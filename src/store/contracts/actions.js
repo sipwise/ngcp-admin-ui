@@ -103,7 +103,7 @@ export async function createContract ({ commit }, data) {
         resource: 'contracts',
         data
     })
-    return createdEntity('contracts', res)
+    return createdEntity('contracts', res, { expand: 'contact_id' })
 }
 
 export async function updateContract ({ commit }, data) {

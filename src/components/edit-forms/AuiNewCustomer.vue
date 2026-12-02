@@ -69,6 +69,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="contact_id"
                                     :to="{ name: 'contactCreateCustomer' }"
                                     :label="$t('Create Contact')"
                                     data-cy="aui-create-contact"
@@ -193,6 +194,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="subscriber_email_template_id"
                                     :to="{ name: 'emailTemplateCreation' }"
                                     :label="$t('Create Template')"
                                     data-cy="aui-create-subscriberCreationEmailTemplate"
@@ -221,6 +223,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="passreset_email_template_id"
                                     :to="{ name: 'emailTemplateCreation' }"
                                     :label="$t('Create Template')"
                                     data-cy="aui-create-passwordResetEmailTemplate"
@@ -249,6 +252,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="invoice_email_template_id"
                                     :to="{ name: 'emailTemplateCreation' }"
                                     :label="$t('Create Template')"
                                     data-cy="aui-create-invoiceEmailTemplate"
@@ -277,6 +281,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="invoice_template_id"
                                     :to="{ name: 'invoiceTemplateCreation' }"
                                     :label="$t('Create Template')"
                                     data-cy="aui-create-invoiceTemplate"
@@ -328,6 +333,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="billing_profile_id"
                                     :to="{ name: 'billingProfileCreation' }"
                                     :label="$t('Create Billing Profile')"
                                     data-cy="aui-create-billing-profile"
@@ -358,6 +364,7 @@
                                 #after
                             >
                                 <aui-create-button
+                                    field="profile_package_id"
                                     :to="{ name: 'billingProfilePackageCreation' }"
                                     :label="$t('Create Profile Package')"
                                     data-cy="aui-create-profile-package"
@@ -554,6 +561,7 @@ import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
 import AuiInputDateTimePeriod from 'components/input/AuiInputDateTimePeriod'
 import AuiSelectLazy from 'components/input/AuiSelectLazy'
 import _ from 'lodash'
+import { useCreatedEntity } from 'src/composables/useCreatedEntity'
 import {
     billingNetworkLabel,
     billingProfileLabel,
@@ -617,6 +625,9 @@ export default {
             type: Number,
             default: null
         }
+    },
+    setup () {
+        return useCreatedEntity()
     },
     data () {
         return {
@@ -760,64 +771,71 @@ export default {
             return profiles.reverse()
         },
         contactInitialOptions () {
-            if (this.contact) {
+            const contact = this.contact ?? this.createdEntityFor('contact_id')
+            if (contact) {
                 return {
-                    label: contactLabel(this.contact),
-                    value: this.contact.id
+                    label: contactLabel(contact),
+                    value: contact.id
                 }
             }
             return null
         },
         billingProfileInitialOptions () {
-            if (this.billingProfile) {
+            const billingProfile = this.billingProfile ?? this.createdEntityFor('billing_profile_id')
+            if (billingProfile) {
                 return {
-                    label: billingProfileLabel(this.billingProfile),
-                    value: this.billingProfile.id
+                    label: billingProfileLabel(billingProfile),
+                    value: billingProfile.id
                 }
             }
             return null
         },
         profilePackageInitialOptions () {
-            if (this.profilePackage) {
+            const profilePackage = this.profilePackage ?? this.createdEntityFor('profile_package_id')
+            if (profilePackage) {
                 return {
-                    label: profilePackageLabel(this.profilePackage),
-                    value: this.profilePackage.id
+                    label: profilePackageLabel(profilePackage),
+                    value: profilePackage.id
                 }
             }
             return null
         },
         subscriberEmailTemplateInitialOptions () {
-            if (this.subscriberEmailTemplate) {
+            const subscriberEmailTemplate = this.subscriberEmailTemplate ?? this.createdEntityFor('subscriber_email_template_id')
+            if (subscriberEmailTemplate) {
                 return {
-                    label: emailTemplateLabel(this.subscriberEmailTemplate),
-                    value: this.subscriberEmailTemplate.id
+                    label: emailTemplateLabel(subscriberEmailTemplate),
+                    value: subscriberEmailTemplate.id
                 }
             }
             return null
         },
         passwordResetEmailTemplateInitialOptions () {
-            if (this.passwordResetEmailTemplate) {
+            const passwordResetEmailTemplate = this.passwordResetEmailTemplate ?? this.createdEntityFor('passreset_email_template_id')
+            if (passwordResetEmailTemplate) {
                 return {
-                    label: emailTemplateLabel(this.passwordResetEmailTemplate),
-                    value: this.passwordResetEmailTemplate.id
+                    label: emailTemplateLabel(passwordResetEmailTemplate),
+                    value: passwordResetEmailTemplate.id
                 }
             }
             return null
         },
         invoiceEmailTemplateInitialOptions () {
-            if (this.invoiceEmailTemplate) {
+            const invoiceEmailTemplate = this.invoiceEmailTemplate ?? this.createdEntityFor('invoice_email_template_id')
+            if (invoiceEmailTemplate) {
                 return {
-                    label: emailTemplateLabel(this.invoiceEmailTemplate),
-                    value: this.invoiceEmailTemplate.id
+                    label: emailTemplateLabel(invoiceEmailTemplate),
+                    value: invoiceEmailTemplate.id
                 }
             }
             return null
         },
         invoiceTemplateInitialOptions () {
-            if (this.invoiceTemplate) {
+            const invoiceTemplate = this.invoiceTemplate ?? this.createdEntityFor('invoice_template_id')
+            if (invoiceTemplate) {
                 return {
-                    label: this.invoiceTemplate.name,
-                    value: this.invoiceTemplate.id
+                    label: invoiceTemplate.name,
+                    value: invoiceTemplate.id
                 }
             }
             return null
@@ -881,10 +899,10 @@ export default {
         },
         prepareSubmitData (submitData) {
             const data = prepareBillingProfileFormData(submitData, false)
-            if (this.initialFormData && this.initialFormData.billing_profile_id === data.billing_profile_id) {
+            if (this.hasEntityData && this.initialFormData.billing_profile_id === data.billing_profile_id) {
                 delete data.billing_profile_id
             }
-            if (this.initialFormData && this.initialFormData.profile_package_id === data.profile_package_id) {
+            if (this.hasEntityData && this.initialFormData.profile_package_id === data.profile_package_id) {
                 delete data.profile_package_id
             }
             return data

@@ -207,7 +207,7 @@ export async function createDeviceConfiguration ({ commit }, payload) {
         data: payload.content,
         config
     })
-    return createdEntity('pbxdeviceconfigs', res)
+    return createdEntity('pbxdeviceconfigs', res, { expand: 'device_id' })
 }
 export async function getDeviceConfigfiles ({ commit }, payload) {
     const res = await apiGet({
