@@ -1,3 +1,10 @@
+ngcp-admin-ui (13.5.1.95+0~mr13.5.1.95) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [a41ea92] MT#66853 Save the picked contract in the reseller list
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Wed, 02 Dec 2026 08:38:21 +0100
+
 ngcp-admin-ui (13.5.1.94+0~mr13.5.1.94) unstable; urgency=medium
 
   [ Nico Schedel ]
