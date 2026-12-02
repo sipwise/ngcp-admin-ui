@@ -70,6 +70,7 @@ export async function loadInvoiceRecipients ({ commit }, options) {
     const params = {
         page: page === 0 ? 1 : page,
         rows: rowsPerPage,
+        ...(options.order_by ? { order_by: options.order_by, order_by_direction: options.order_by_direction } : {}),
         ...(isCustomerCategory ? { not_status: 'terminated' } : {})
     }
     if (isCustomerCategory) {

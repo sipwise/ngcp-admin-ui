@@ -80,8 +80,8 @@ export async function filterTimeSets ({ commit, dispatch }, filter) {
     const timesets = await dispatch('timeSets/fetchtimeset', {
         filter: filterObj.filter,
         pagination: {
-            sortBy: 'id',
-            descending: false,
+            sortBy: filterObj.order_by ?? 'id',
+            descending: filterObj.order_by_direction === 'desc',
             page: page === 0 ? 1 : page,
             rowsPerPage,
             rowsNumber: null

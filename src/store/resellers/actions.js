@@ -70,8 +70,8 @@ export async function filterResellers ({ commit, dispatch }, filter) {
         filter: filterObj.filter,
         resourceDefaultFilters: { status },
         pagination: {
-            sortBy: 'id',
-            descending: false,
+            sortBy: filterObj.order_by ?? 'id',
+            descending: filterObj.order_by_direction === 'desc',
             page: page === 0 ? 1 : page,
             rowsPerPage,
             rowsNumber: null

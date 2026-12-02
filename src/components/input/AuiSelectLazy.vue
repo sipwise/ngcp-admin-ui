@@ -333,6 +333,8 @@ export default {
                     }
 
                     const actionPayload = {
+                        order_by: 'id',
+                        order_by_direction: 'desc',
                         ...this.storeActionParams,
                         ...customizedFilter,
                         ...(requestNextDataSlice

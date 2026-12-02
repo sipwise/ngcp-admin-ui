@@ -51,8 +51,8 @@ export async function filterContracts ({ commit, dispatch }, filter) {
             ...(isIdSearch ? { id: search } : {})
         },
         pagination: {
-            sortBy: 'id',
-            descending: false,
+            sortBy: filterObj.order_by ?? 'id',
+            descending: filterObj.order_by_direction === 'desc',
             page: page === 0 ? 1 : page,
             rowsPerPage,
             rowsNumber: null
