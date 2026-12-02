@@ -47,7 +47,7 @@ export default [
         component: () => import('pages/timesets/AuiTimeSetContext'),
         meta: {
             $p: {
-                operation: 'update',
+                operation: 'read',
                 resource: 'entity.timesets'
             },
             contextRoot: true,
@@ -77,7 +77,7 @@ export default [
                 component: () => import('pages/Proxy'),
                 meta: {
                     $p: {
-                        operation: 'update',
+                        operation: 'read',
                         resource: 'entity.timesets'
                     },
                     get label () {
