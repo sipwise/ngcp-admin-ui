@@ -35,13 +35,21 @@ export function subscriberCallDetailsPathRewrite ({ route, url }) {
     return url
 }
 
-export function createAdvancedJournalRoute ({ name, path, resource, parentPath, useV2 = false, licenses = false }) {
+export function createAdvancedJournalRoute ({
+    name,
+    path,
+    resource,
+    journalResource = resource,
+    parentPath,
+    useV2 = false,
+    licenses = false
+}) {
     return {
         name,
         path,
         component: () => import('pages/AuiJournalListPage'),
         props: {
-            resource,
+            resource: journalResource,
             useV2
         },
         meta: {

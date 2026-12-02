@@ -7,6 +7,8 @@
             :title="$t('Time Sets')"
             table-id="timesets"
             resource="timesets"
+            resource-path="time-sets"
+            :use-api-v2="true"
             resource-type="api"
             resource-search-field="name"
             :resource-search-wildcard="true"

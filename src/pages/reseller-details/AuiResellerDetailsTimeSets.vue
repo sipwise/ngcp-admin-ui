@@ -5,6 +5,8 @@
             table-id="timesets"
             row-key="id"
             resource="timesets"
+            resource-path="time-sets"
+            :use-api-v2="true"
             resource-search-field="name"
             :resource-search-wildcard="true"
             :resource-default-filters="{ reseller_id: resourceObject.id }"

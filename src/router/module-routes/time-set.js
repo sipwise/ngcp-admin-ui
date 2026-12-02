@@ -23,7 +23,9 @@ export default [
         name: 'timeSetJournalAdvanced',
         path: '/timeset/journal',
         resource: 'timesets',
-        parentPath: 'timeSetList'
+        journalResource: 'time-sets',
+        parentPath: 'timeSetList',
+        useV2: true
     }),
     {
         name: 'timeSetCreation',

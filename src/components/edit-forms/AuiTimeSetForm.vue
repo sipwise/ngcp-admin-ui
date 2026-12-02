@@ -41,6 +41,7 @@
                     ref="calendarfileInput"
                     v-model="formData.calendarfile"
                     :label="$t('Calendarfile')"
+                    :hint="hasEntityData ? $t('Uploading a calendar file replaces all existing events') : undefined"
                     data-cy="timeset-calendarfile"
                     dense
                     :disable="$attrs.loading || $attrs.disable"

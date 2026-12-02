@@ -1,94 +1,103 @@
-import _ from 'lodash'
 import { createdEntity } from 'src/api/created-entity'
 import {
-    apiDownloadFile, apiGet, apiPost, apiPut
+    apiDownloadFile,
+    apiGet,
+    apiGetList,
+    apiPatchField,
+    apiPost,
+    apiPut
 } from 'src/api/ngcpAPI'
-import { ajaxFetchTable } from 'src/api/ngcpPanelAPI'
 
-const columns = [
-    'id',
-    'reseller_id',
-    'name'
-]
-export async function downloadTimeSet (context, id) {
-    const apiGetOptions = {
-        resource: 'timesets',
-        resourceId: id,
-        config: {
-            headers: {
-                Accept: 'text/calendar'
-            }
-        }
+const TIME_SETS_RESOURCE = 'v2/time-sets'
+
+function toTimeSetFields ({ name, reseller_id: resellerId }) {
+    const fields = { name }
+    if (resellerId !== undefined && resellerId !== null) {
+        fields.reseller_id = resellerId
     }
+    return fields
+}
 
+function toMultipart (fields, file) {
+    const formData = new FormData()
+    Object.entries(fields).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+            formData.append(key, String(value))
+        }
+    })
+    formData.append('file', file)
+    return formData
+}
+
+export async function downloadTimeSet (context, id) {
     await apiDownloadFile({
-        apiGetOptions,
+        apiGetOptions: {
+            resource: TIME_SETS_RESOURCE,
+            resourceId: id,
+            config: {
+                headers: {
+                    Accept: 'text/calendar'
+                }
+            }
+        },
         defaultFileName: 'calendar.ics',
         defaultContentType: 'text/calendar'
     })
 }
 
 export async function createTimeSet (context, payload) {
-    const formData = new FormData()
-    const fields = _.clone(payload)
-    delete fields.calendarfile
-    const json = JSON.stringify(fields)
-    formData.append('json', json)
-    if (payload.calendarfile) {
-        formData.append('calendarfile', payload.calendarfile)
-    }
+    const fields = toTimeSetFields(payload)
     const res = await apiPost({
-        resource: 'timesets',
-        data: formData
+        resource: TIME_SETS_RESOURCE,
+        data: payload.calendarfile ? toMultipart(fields, payload.calendarfile) : fields
     })
-    return createdEntity('timesets', res)
+    return createdEntity(TIME_SETS_RESOURCE, res)
 }
 
 export async function updateTimeSet (context, payload) {
-    const formData = new FormData()
-    const fields = _.clone(payload)
-    delete fields.calendarfile
-    const json = JSON.stringify(fields)
-    formData.append('json', json)
+    const fields = toTimeSetFields(payload)
     if (payload.calendarfile) {
-        formData.append('calendarfile', payload.calendarfile)
+        return apiPut({
+            path: `${TIME_SETS_RESOURCE}/${payload.id}`,
+            data: toMultipart(fields, payload.calendarfile)
+        })
     }
-    return apiPut({
-        resource: 'timesets',
-        resourceId: payload.id,
-        data: formData
-    })
+    const operations = Object.entries(fields).map(([field, value]) => ({
+        op: 'replace',
+        path: `/${field}`,
+        value
+    }))
+    return apiPatchField(`${TIME_SETS_RESOURCE}/${payload.id}`, operations)
 }
 
 export async function loadTimeSet (context, payload) {
-    const timeSets = await apiGet({
-        resource: 'timesets'
+    const res = await apiGet({
+        resource: TIME_SETS_RESOURCE,
+        resourceId: payload.id
     })
-    const timeSet = timeSets.data.items.find((timeset) => timeset.id === payload.id)
-    return timeSet
+    return res.data
 }
 
-export async function fetchtimeset ({ commit }, options) {
-    return ajaxFetchTable('/timeset/fieldajax', columns, options)
-}
-
-export async function filterTimeSets ({ commit, dispatch }, filter) {
+export async function filterTimeSets ({ commit }, filter) {
     const filterObj = (typeof filter === 'object') ? filter : { filter }
     const page = filterObj.page ?? 1
-    const rowsPerPage = filterObj.rows ?? 10
-
-    const timesets = await dispatch('timeSets/fetchtimeset', {
-        filter: filterObj.filter,
-        pagination: {
-            sortBy: filterObj.order_by ?? 'id',
-            descending: filterObj.order_by_direction === 'desc',
-            page: page === 0 ? 1 : page,
-            rowsPerPage,
-            rowsNumber: null
-        }
-    }, { root: true })
+    const rows = filterObj.rows ?? 10
+    const params = {
+        page: page === 0 ? 1 : page,
+        rows,
+        order_by: filterObj.order_by ?? 'id',
+        order_by_direction: filterObj.order_by_direction ?? 'asc'
+    }
+    if (filterObj.filter) {
+        params.name = `*${filterObj.filter}*`
+    }
+    const { items } = await apiGetList({
+        resource: TIME_SETS_RESOURCE,
+        rows,
+        params
+    })
     commit('filterTimeSets', {
-        timesets: _.get(timesets, 'aaData', []),
+        timesets: items,
         page
     })
 }
