@@ -1,3 +1,4 @@
+import { i18n } from 'boot/i18n'
 import { createdEntity } from 'src/api/created-entity'
 import {
     apiDownloadFile,
@@ -7,6 +8,8 @@ import {
     apiPost,
     apiPut
 } from 'src/api/ngcpAPI'
+import { getTimeSetEventUploadErrorNumber } from 'src/helpers/time-set-events'
+import { withUploadErrors } from 'src/helpers/upload-errors'
 
 const TIME_SETS_RESOURCE = 'v2/time-sets'
 
@@ -16,6 +19,16 @@ function toTimeSetFields ({ name, reseller_id: resellerId }) {
         fields.reseller_id = resellerId
     }
     return fields
+}
+
+// Wraps withUploadErrors so that each error caused by an event is
+// prefixed with that event's number (e.g. "Event 3:"). Errors whose pointer
+// doesn't refer to an event get no prefix.
+function withEventUploadErrors (request, eventsPointer) {
+    return withUploadErrors(request, (pointer) => {
+        const number = getTimeSetEventUploadErrorNumber(pointer, eventsPointer)
+        return number ? i18n.global.t('Event {number}:', { number }) : null
+    })
 }
 
 function toMultipart (fields, file) {
@@ -47,20 +60,25 @@ export async function downloadTimeSet (context, id) {
 
 export async function createTimeSet (context, payload) {
     const fields = toTimeSetFields(payload)
-    const res = await apiPost({
-        resource: TIME_SETS_RESOURCE,
-        data: payload.calendarfile ? toMultipart(fields, payload.calendarfile) : fields
-    })
+    const res = payload.calendarfile
+        ? await withEventUploadErrors(() => apiPost({
+            resource: TIME_SETS_RESOURCE,
+            data: toMultipart(fields, payload.calendarfile)
+        }), '/events')
+        : await apiPost({
+            resource: TIME_SETS_RESOURCE,
+            data: fields
+        })
     return createdEntity(TIME_SETS_RESOURCE, res)
 }
 
 export async function updateTimeSet (context, payload) {
     const fields = toTimeSetFields(payload)
     if (payload.calendarfile) {
-        return apiPut({
+        return withEventUploadErrors(() => apiPut({
             path: `${TIME_SETS_RESOURCE}/${payload.id}`,
             data: toMultipart(fields, payload.calendarfile)
-        })
+        }), '/events')
     }
     const operations = Object.entries(fields).map(([field, value]) => ({
         op: 'replace',
