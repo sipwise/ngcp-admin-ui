@@ -405,7 +405,12 @@ export default [
                 {
                     name: 'resellerDetailsTimeSetEvents',
                     path: 'time-sets/:timeSetId/event',
-                    component: () => import('pages/Proxy'),
+                    component: () => import('pages/timesets/AuiTimeSetEvents'),
+                    props: {
+                        timeSetIdParam: 'timeSetId',
+                        creationRouteName: 'resellerDetailsTimeSetEventCreation',
+                        editRouteName: 'resellerDetailsTimeSetEventEdit'
+                    },
                     meta: {
                         $p: {
                             operation: 'read',
@@ -416,11 +421,51 @@ export default [
                         },
                         icon: 'far fa-calendar-alt',
                         parentPath: 'resellerList.resellerContext.resellerDetails.resellerDetailsTimeSets',
-                        proxy: true,
-                        proxyRewrite: ({ route, url }) => {
-                            url.pathname = `/timeset/${route.params.timeSetId}/event`
-                            return url
-                        }
+                        licenses: [LICENSES.reseller],
+                        hideFromPageMenu: true
+                    }
+                },
+                {
+                    name: 'resellerDetailsTimeSetEventCreation',
+                    path: 'time-sets/:timeSetId/event/create',
+                    component: () => import('pages/timesets/AuiTimeSetEventCreation'),
+                    props: {
+                        timeSetIdParam: 'timeSetId',
+                        eventsRouteName: 'resellerDetailsTimeSetEvents'
+                    },
+                    meta: {
+                        $p: {
+                            operation: 'update',
+                            resource: 'entity.timesets'
+                        },
+                        get label () {
+                            return i18n.global.t('Add Event')
+                        },
+                        icon: 'add',
+                        parentPath: 'resellerList.resellerContext.resellerDetails.resellerDetailsTimeSets.resellerDetailsTimeSetEvents',
+                        licenses: [LICENSES.reseller],
+                        hideFromPageMenu: true
+                    }
+                },
+                {
+                    name: 'resellerDetailsTimeSetEventEdit',
+                    path: 'time-sets/:timeSetId/event/:eventId/edit',
+                    component: () => import('pages/timesets/AuiTimeSetEventEdit'),
+                    props: {
+                        timeSetIdParam: 'timeSetId'
+                    },
+                    meta: {
+                        $p: {
+                            operation: 'update',
+                            resource: 'entity.timesets'
+                        },
+                        get label () {
+                            return i18n.global.t('Edit')
+                        },
+                        icon: 'edit',
+                        parentPath: 'resellerList.resellerContext.resellerDetails.resellerDetailsTimeSets.resellerDetailsTimeSetEvents',
+                        licenses: [LICENSES.reseller],
+                        hideFromPageMenu: true
                     }
                 },
                 {

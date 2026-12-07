@@ -119,3 +119,18 @@ export async function filterTimeSets ({ commit }, filter) {
         page
     })
 }
+
+export async function createTimeSetEvent (context, { timeSetId, data }) {
+    await apiPost({
+        resource: `${TIME_SETS_RESOURCE}/${timeSetId}/events`,
+        data
+    })
+}
+
+export async function updateTimeSetEvent (context, { timeSetId, eventId, data }) {
+    await apiPut({
+        resource: `${TIME_SETS_RESOURCE}/${timeSetId}/events`,
+        resourceId: eventId,
+        data
+    })
+}

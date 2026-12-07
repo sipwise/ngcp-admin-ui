@@ -76,7 +76,12 @@ export default [
             {
                 name: 'timeSetEvents',
                 path: '/timeset/:id/event',
-                component: () => import('pages/Proxy'),
+                component: () => import('pages/timesets/AuiTimeSetEvents'),
+                props: {
+                    timeSetIdParam: 'id',
+                    creationRouteName: 'timeSetEventCreation',
+                    editRouteName: 'timeSetEventEdit'
+                },
                 meta: {
                     $p: {
                         operation: 'read',
@@ -87,22 +92,50 @@ export default [
                     },
                     icon: 'far fa-calendar-alt',
                     parentPath: 'timeSetList.timeSetContext',
-                    menu: true,
-                    proxy: true
+                    menu: true
+                }
+            },
+            {
+                name: 'timeSetEventCreation',
+                path: '/timeset/:id/event/create',
+                component: () => import('pages/timesets/AuiTimeSetEventCreation'),
+                props: {
+                    timeSetIdParam: 'id',
+                    eventsRouteName: 'timeSetEvents'
+                },
+                meta: {
+                    $p: {
+                        operation: 'update',
+                        resource: 'entity.timesets'
+                    },
+                    get label () {
+                        return i18n.global.t('Add Event')
+                    },
+                    icon: 'add',
+                    parentPath: 'timeSetList.timeSetContext.timeSetEvents',
+                    hideFromPageMenu: true
+                }
+            },
+            {
+                name: 'timeSetEventEdit',
+                path: '/timeset/:id/event/:eventId/edit',
+                component: () => import('pages/timesets/AuiTimeSetEventEdit'),
+                props: {
+                    timeSetIdParam: 'id'
+                },
+                meta: {
+                    $p: {
+                        operation: 'update',
+                        resource: 'entity.timesets'
+                    },
+                    get label () {
+                        return i18n.global.t('Edit')
+                    },
+                    icon: 'edit',
+                    parentPath: 'timeSetList.timeSetContext.timeSetEvents',
+                    hideFromPageMenu: true
                 }
             }
         ]
-    },
-    {
-        name: 'timeSetCatchAll',
-        path: '/timeset/:pathMatch(.*)',
-        component: () => import('pages/Proxy'),
-        meta: {
-            $p: {
-                operation: 'update',
-                resource: 'entity.timesets'
-            },
-            proxy: true
-        }
     }
 ]

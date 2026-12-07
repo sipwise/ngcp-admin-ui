@@ -18,6 +18,7 @@ export function configHelpButtonMap (config = {
         ['/reseller/:id/details/phone-book', `${config.baseUrl}/features_main/features_main.html#_reseller_phonebook`],
         ['/reseller/:id/details/profile-packages', `${config.baseUrl}/billing/billing.html#billing_customization_profpacks`],
         ['/reseller/:id/details/time-sets', `${config.baseUrl}/features_main/features_main.html#timesets_management`],
+        ['/reseller/:id/details/time-sets/:timeSetId/event', `${config.baseUrl}/features_main/features_main.html#_web_configuration_of_the_time_set_events`],
         ['/customer', `${config.baseUrl}/basic_config_main/basic_config_main.html#creating-scustomer`],
         ['/customer/:id/details/balance-intervals', `${config.baseUrl}/billing/billing.html#_balance_intervals`],
         ['/customer/:id/details/billing-profile-schedule', `${config.baseUrl}/billing/billing.html#billing_customization_schedule`],
