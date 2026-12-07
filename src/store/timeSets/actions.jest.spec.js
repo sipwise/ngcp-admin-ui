@@ -8,6 +8,7 @@ jest.mock('boot/i18n', () => ({
 
 import { handleRequestError } from 'src/api/common'
 import {
+    apiGet,
     apiPatchField,
     apiPost,
     apiPut
@@ -16,7 +17,8 @@ import { isErrorNotHandled } from 'src/helpers/errorHandling'
 import { showGlobalErrorHtml } from 'src/helpers/ui'
 import {
     createTimeSet,
-    updateTimeSet
+    updateTimeSet,
+    uploadTimeSetEvents
 } from 'src/store/timeSets/actions'
 
 jest.mock('src/api/ngcpAPI', () => ({
@@ -52,6 +54,10 @@ async function getError (promise) {
     throw new Error('the action did not fail')
 }
 
+function formDataEntries (formData) {
+    return Object.fromEntries(formData.entries())
+}
+
 describe('timeSets actions', () => {
     beforeEach(() => {
         jest.clearAllMocks()
@@ -68,6 +74,33 @@ describe('timeSets actions', () => {
         })
     })
 
+    describe('uploadTimeSetEvents', () => {
+        const file = new Blob(['BEGIN:VCALENDAR'])
+
+        it('fetches the time set again before every purge, so a rename is not undone', async () => {
+            apiGet
+                .mockResolvedValueOnce({ data: { id: 7, name: 'office', reseller_id: 1 } })
+                .mockResolvedValueOnce({ data: { id: 7, name: 'renamed', reseller_id: 1 } })
+
+            await uploadTimeSetEvents(contextFor(), { timeSetId: 7, file, purgeExisting: true })
+            await uploadTimeSetEvents(contextFor(), { timeSetId: 7, file, purgeExisting: true })
+
+            expect(apiGet).toHaveBeenCalledTimes(2)
+            expect(apiPost).not.toHaveBeenCalled()
+            expect(apiPut.mock.calls[0][0].path).toBe('v2/time-sets/7')
+            expect(formDataEntries(apiPut.mock.calls[0][0].data)).toMatchObject({ name: 'office', reseller_id: '1' })
+            expect(formDataEntries(apiPut.mock.calls[1][0].data)).toMatchObject({ name: 'renamed', reseller_id: '1' })
+        })
+
+        it('never sends reseller_id for a reseller admin, which the API rejects', async () => {
+            apiGet.mockResolvedValueOnce({ data: { id: 7, name: 'office', reseller_id: 1 } })
+            await uploadTimeSetEvents(contextFor({ isReseller: true }), { timeSetId: 7, file, purgeExisting: true })
+            const data = apiPut.mock.calls[0][0].data
+            expect(data.get('name')).toBe('office')
+            expect(data.has('reseller_id')).toBe(false)
+        })
+    })
+
     describe('iCalendar upload errors', () => {
         const file = new Blob(['BEGIN:VCALENDAR'])
 
@@ -75,6 +108,30 @@ describe('timeSets actions', () => {
             apiPost.mockReset()
             apiPut.mockReset()
             showGlobalErrorHtml.mockClear()
+        })
+
+        it('names the event of each failure of an events upload', async () => {
+            rejectWithApiError(apiPost, [
+                { pointer: '/1/byweekno', code: 'EVENT_BYWEEKNO_FREQ', message: 'byweekno requires freq yearly' },
+                { pointer: '/3/count', code: 'EVENT_UNTIL_AND_COUNT', message: 'until and count are mutually exclusive' }
+            ])
+            const err = await getError(uploadTimeSetEvents(contextFor(), { timeSetId: 7, file, purgeExisting: false }))
+            const text = 'Validation failed:\nEvent 2: Byweekno requires freq yearly\nEvent 4: Until and count are mutually exclusive'
+            expect(err.message).toBe(text)
+            expect(showGlobalErrorHtml).toHaveBeenCalledWith(
+                'Validation failed:<br><b>Event 2:</b> Byweekno requires freq yearly<br><b>Event 4:</b> Until and count are mutually exclusive',
+                text
+            )
+            expect(isErrorNotHandled(err)).toBeFalsy()
+        })
+
+        it('names the event of a failure when the file replaces the events of the time set', async () => {
+            apiGet.mockResolvedValueOnce({ data: { id: 7, name: 'office', reseller_id: 1 } })
+            rejectWithApiError(apiPut, [
+                { pointer: '/events/0/bymonthday', code: 'EVENT_BYMONTHDAY_FREQ', message: 'bymonthday is not allowed with freq weekly' }
+            ])
+            const err = await getError(uploadTimeSetEvents(contextFor(), { timeSetId: 7, file, purgeExisting: true }))
+            expect(err.message).toBe('Validation failed:\nEvent 1: Bymonthday is not allowed with freq weekly')
         })
 
         it('names the event when a new time set comes with a file, and leaves other failures without one', async () => {

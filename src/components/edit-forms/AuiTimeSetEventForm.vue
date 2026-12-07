@@ -484,6 +484,7 @@
                                 multiple
                                 use-chips
                                 use-input
+                                input-debounce="0"
                                 hide-dropdown-icon
                                 emit-value
                                 map-options
@@ -496,7 +497,8 @@
                                 :error-message="getByListError(list.field)"
                                 :disable="loading"
                                 @new-value="(text, done) => addByValue(list.field, text, done)"
-                                @input-value="rejectedByField = null"
+                                @input-value="(text) => onByInput(list.field, text)"
+                                @blur="addTypedByValue(list.field)"
                             />
                         </div>
                         <div
@@ -550,6 +552,7 @@ import {
     TIME_SET_EVENT_DAY_END,
     TIME_SET_EVENT_DAY_START,
     TIME_SET_EVENT_WEEKDAYS,
+    addTimeSetEventByValue,
     detectTimeSetEventMonthlyMode,
     detectTimeSetEventPreset,
     getTimeSetEventDateInfo,
@@ -1101,7 +1104,7 @@ const monthOptions = computed(() => [
     t('December')
 ].map((label, index) => ({ value: String(index + 1), label })))
 
-const negativeHint = t('Negative numbers count from the end')
+const typeOrNegativeHint = t('Pick or type a number, negative ones count from the end')
 
 const byListFields = computed(() => [
     {
@@ -1111,9 +1114,9 @@ const byListFields = computed(() => [
         options: weekdayOptions.value
     },
     { field: 'bymonth', label: t('Months'), options: monthOptions.value },
-    { field: 'bymonthday', label: t('Days of the month'), hint: negativeHint, options: numberOptions(1, 31) },
-    { field: 'byyearday', label: t('Days of the year'), hint: negativeHint, options: [] },
-    { field: 'byweekno', label: t('Weeks of the year'), hint: negativeHint, options: numberOptions(1, 53) },
+    { field: 'bymonthday', label: t('Days of the month'), hint: typeOrNegativeHint, options: numberOptions(1, 31) },
+    { field: 'byyearday', label: t('Days of the year'), hint: t('Type a number, negative ones count from the end'), options: [] },
+    { field: 'byweekno', label: t('Weeks of the year'), hint: typeOrNegativeHint, options: numberOptions(1, 53) },
     { field: 'byhour', label: t('Hours'), options: numberOptions(0, 23) },
     { field: 'byminute', label: t('Minutes'), options: numberOptions(0, 59) },
     { field: 'bysecond', label: t('Seconds'), options: numberOptions(0, 59) },
@@ -1121,7 +1124,7 @@ const byListFields = computed(() => [
         field: 'bysetpos',
         label: t('Occurrences in each period'),
         note: setPosNote.value,
-        hint: t('e.g. -1 with Monthly and the weekdays Monday to Friday = last working day of the month'),
+        hint: t('Type the positions to keep among the occurrences of each period, negative ones count from the end. E.g. Monthly on Monday to Friday with -1 = the last working day of the month'),
         options: []
     }
 ])
@@ -1158,12 +1161,41 @@ function addByValue (field, text, done) {
     done(value, 'add-unique')
 }
 
+// The text typed into each by list and not added yet. Quasar emits blur
+// before it clears the input, so the text is still here on blur.
+let typedByValues = {}
+
+function onByInput (field, text) {
+    typedByValues[field] = text
+    // the input is cleared after a refused value too: keep its error until the user types again
+    if (text !== '') {
+        rejectedByField.value = null
+    }
+}
+
+// a value typed and then left, without Enter, is added as well
+function addTypedByValue (field) {
+    const text = typedByValues[field]
+    typedByValues[field] = ''
+    if (!text?.trim()) {
+        return
+    }
+    const values = addTimeSetEventByValue(formData[field], field, text)
+    if (values === null) {
+        rejectedByField.value = field
+        return
+    }
+    rejectedByField.value = null
+    formData[field] = values
+}
+
 function resetForm () {
     reset()
     allDay.value = isSavedAllDay(formData)
     showDurationSeconds.value = !!formData.durationSeconds
     customRule.value = false
     rejectedByField.value = null
+    typedByValues = {}
     showAdvanced.value = !isTimeSetEventRuleGuided(formData, formData.startDate)
 }
 </script>

@@ -409,7 +409,8 @@ export default [
                     props: {
                         timeSetIdParam: 'timeSetId',
                         creationRouteName: 'resellerDetailsTimeSetEventCreation',
-                        editRouteName: 'resellerDetailsTimeSetEventEdit'
+                        editRouteName: 'resellerDetailsTimeSetEventEdit',
+                        uploadRouteName: 'resellerDetailsTimeSetEventUpload'
                     },
                     meta: {
                         $p: {
@@ -442,6 +443,28 @@ export default [
                             return i18n.global.t('Add Event')
                         },
                         icon: 'add',
+                        parentPath: 'resellerList.resellerContext.resellerDetails.resellerDetailsTimeSets.resellerDetailsTimeSetEvents',
+                        licenses: [LICENSES.reseller],
+                        hideFromPageMenu: true
+                    }
+                },
+                {
+                    name: 'resellerDetailsTimeSetEventUpload',
+                    path: 'time-sets/:timeSetId/event/upload',
+                    component: () => import('pages/timesets/AuiTimeSetEventUpload'),
+                    props: {
+                        timeSetIdParam: 'timeSetId',
+                        eventsRouteName: 'resellerDetailsTimeSetEvents'
+                    },
+                    meta: {
+                        $p: {
+                            operation: 'update',
+                            resource: 'entity.timesets'
+                        },
+                        get label () {
+                            return i18n.global.t('Upload iCalendar')
+                        },
+                        icon: 'fas fa-upload',
                         parentPath: 'resellerList.resellerContext.resellerDetails.resellerDetailsTimeSets.resellerDetailsTimeSetEvents',
                         licenses: [LICENSES.reseller],
                         hideFromPageMenu: true

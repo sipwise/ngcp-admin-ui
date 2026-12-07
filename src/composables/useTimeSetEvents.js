@@ -15,12 +15,14 @@ export function useTimeSetEvents () {
 
     const createEvent = (payload) => dispatchWaiting('createTimeSetEvent', payload)
     const updateEvent = (payload) => dispatchWaiting('updateTimeSetEvent', payload)
+    const uploadEvents = (payload) => dispatchWaiting('uploadTimeSetEvents', payload)
     const downloadCalendar = (timeSetId) => dispatchWaiting('downloadTimeSet', timeSetId)
 
     return {
         loading,
         createEvent,
         updateEvent,
+        uploadEvents,
         downloadCalendar
     }
 }

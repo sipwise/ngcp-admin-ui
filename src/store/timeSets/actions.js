@@ -134,3 +134,27 @@ export async function updateTimeSetEvent (context, { timeSetId, eventId, data })
         data
     })
 }
+
+export async function uploadTimeSetEvents ({ rootGetters }, { timeSetId, file, purgeExisting }) {
+    if (!purgeExisting) {
+        const formData = new FormData()
+        formData.append('file', file)
+        await withEventUploadErrors(() => apiPost({
+            resource: `${TIME_SETS_RESOURCE}/${timeSetId}/events`,
+            data: formData
+        }), '')
+        return
+    }
+    const { data: timeSet } = await apiGet({
+        resource: TIME_SETS_RESOURCE,
+        resourceId: timeSetId
+    })
+    const fields = {
+        name: timeSet.name,
+        reseller_id: rootGetters['user/isReseller'] ? undefined : timeSet.reseller_id
+    }
+    await withEventUploadErrors(() => apiPut({
+        path: `${TIME_SETS_RESOURCE}/${timeSetId}`,
+        data: toMultipart(fields, file)
+    }), '/events')
+}

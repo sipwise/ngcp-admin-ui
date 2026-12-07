@@ -120,6 +120,15 @@ export function toTimeSetEventByValue (field, text) {
     return String(Number(value))
 }
 
+export function addTimeSetEventByValue (values, field, text) {
+    const value = toTimeSetEventByValue(field, text)
+    if (value === null) {
+        return null
+    }
+    const list = values ?? []
+    return list.includes(value) ? [...list] : [...list, value]
+}
+
 export function isValidTimeSetEventDate (value) {
     const match = DATE_PATTERN.exec(value ?? '')
     if (!match) {

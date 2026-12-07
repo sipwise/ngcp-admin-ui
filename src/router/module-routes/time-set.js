@@ -80,7 +80,8 @@ export default [
                 props: {
                     timeSetIdParam: 'id',
                     creationRouteName: 'timeSetEventCreation',
-                    editRouteName: 'timeSetEventEdit'
+                    editRouteName: 'timeSetEventEdit',
+                    uploadRouteName: 'timeSetEventUpload'
                 },
                 meta: {
                     $p: {
@@ -112,6 +113,27 @@ export default [
                         return i18n.global.t('Add Event')
                     },
                     icon: 'add',
+                    parentPath: 'timeSetList.timeSetContext.timeSetEvents',
+                    hideFromPageMenu: true
+                }
+            },
+            {
+                name: 'timeSetEventUpload',
+                path: '/timeset/:id/event/upload',
+                component: () => import('pages/timesets/AuiTimeSetEventUpload'),
+                props: {
+                    timeSetIdParam: 'id',
+                    eventsRouteName: 'timeSetEvents'
+                },
+                meta: {
+                    $p: {
+                        operation: 'update',
+                        resource: 'entity.timesets'
+                    },
+                    get label () {
+                        return i18n.global.t('Upload iCalendar')
+                    },
+                    icon: 'fas fa-upload',
                     parentPath: 'timeSetList.timeSetContext.timeSetEvents',
                     hideFromPageMenu: true
                 }

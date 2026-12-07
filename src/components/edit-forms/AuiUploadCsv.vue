@@ -33,7 +33,7 @@
                                 :disable="loading"
                                 :loading="loading"
                                 :show-btns="false"
-                                allowed-file-types=".csv"
+                                :allowed-file-types="allowedFileTypes"
                                 data-cy="phonebook-upload-field"
                                 @update:model-value="setFile($event)"
                             />
@@ -44,7 +44,7 @@
                             <q-toggle
                                 v-model="formData.purge_existing"
                                 dense
-                                :label="$t('Purge existing')"
+                                :label="purgeLabel || $t('Purge existing')"
                                 data-cy="phonebook-purge"
                                 :disable="loading"
                             />
@@ -77,6 +77,14 @@ export default {
         loading: {
             type: Boolean,
             default: false
+        },
+        allowedFileTypes: {
+            type: String,
+            default: '.csv'
+        },
+        purgeLabel: {
+            type: String,
+            default: null
         },
         additionalRequiredFields: {
             type: Array,

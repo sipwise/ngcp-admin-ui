@@ -1,5 +1,6 @@
 import {
     TIME_SET_EVENT_BY_LISTS,
+    addTimeSetEventByValue,
     detectTimeSetEventMonthlyMode,
     detectTimeSetEventPreset,
     getTimeSetEventDateInfo,
@@ -567,5 +568,30 @@ describe('getTimeSetEventUploadErrorNumber', () => {
         expect(getTimeSetEventUploadErrorNumber('/time_set_id')).toBeNull()
         expect(getTimeSetEventUploadErrorNumber('/1x/start')).toBeNull()
         expect(getTimeSetEventUploadErrorNumber(undefined)).toBeNull()
+    })
+})
+
+describe('addTimeSetEventByValue', () => {
+    it('adds a typed value the way the API stores it', () => {
+        expect(addTimeSetEventByValue(['1'], 'bysetpos', '+3')).toEqual(['1', '3'])
+        expect(addTimeSetEventByValue(['1'], 'byyearday', ' -01 ')).toEqual(['1', '-1'])
+        expect(addTimeSetEventByValue(undefined, 'bysetpos', '-1')).toEqual(['-1'])
+    })
+
+    it('adds a value only once', () => {
+        expect(addTimeSetEventByValue(['-1', '2'], 'bysetpos', '-01')).toEqual(['-1', '2'])
+    })
+
+    it('does not change the list it is given', () => {
+        const values = ['1']
+        addTimeSetEventByValue(values, 'bysetpos', '2')
+        expect(values).toEqual(['1'])
+    })
+
+    it('refuses what the list does not accept', () => {
+        expect(addTimeSetEventByValue(['1'], 'bysetpos', '400')).toBeNull()
+        expect(addTimeSetEventByValue(['1'], 'byyearday', '0')).toBeNull()
+        expect(addTimeSetEventByValue(['1'], 'byyearday', 'abc')).toBeNull()
+        expect(addTimeSetEventByValue(['1'], 'bysetpos', '')).toBeNull()
     })
 })

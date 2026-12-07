@@ -50,6 +50,13 @@
                 #list-actions
             >
                 <aui-list-action
+                    v-if="canUpdate"
+                    icon="fas fa-upload"
+                    :label="$t('Upload iCalendar')"
+                    data-cy="timeset-events-upload"
+                    :to="{ name: uploadRouteName }"
+                />
+                <aui-list-action
                     icon="fas fa-download"
                     :label="$t('Download iCalendar')"
                     data-cy="timeset-events-download"
@@ -65,6 +72,7 @@
 import AuiDataTable from 'components/AuiDataTable'
 import AuiListAction from 'components/AuiListAction'
 import AuiBaseSubContext from 'pages/AuiBaseSubContext'
+import { aclCanResource } from 'src/acl'
 import { useTimeSetEvents } from 'src/composables/useTimeSetEvents'
 import { formatTimeSetEventDuration, formatTimeSetEventRule } from 'src/helpers/time-set-event-format'
 import { TIME_SET_EVENT_START_SEARCH_YEARS, getTimeSetEventRuleProblem } from 'src/helpers/time-set-event-rules'
@@ -86,6 +94,10 @@ const props = defineProps({
     editRouteName: {
         type: String,
         required: true
+    },
+    uploadRouteName: {
+        type: String,
+        required: true
     }
 })
 
@@ -94,6 +106,8 @@ const route = useRoute()
 const { loading, downloadCalendar } = useTimeSetEvents()
 
 const timeSetId = computed(() => route.params[props.timeSetIdParam])
+
+const canUpdate = computed(() => aclCanResource('update', 'timesets'))
 
 // The check walks the rule for up to the years the start check looks ahead,
 // so it runs once per row; the rows are new objects after each fetch
