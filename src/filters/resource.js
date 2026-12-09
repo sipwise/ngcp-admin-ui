@@ -60,6 +60,15 @@ export function contactLabel (contact) {
     return null
 }
 
+export function contractLabel (contract, contact = contract?.contact_id_expand) {
+    if (!contract) {
+        return null
+    }
+    const idAndEmail = [contract.id, contact?.email].filter(Boolean).join(' - ')
+    const externalId = String(contract.external_id ?? '').trim()
+    return externalId ? `${idAndEmail} (${externalId})` : idAndEmail
+}
+
 export function emailTemplateLabel (emailTemplate) {
     return idAndNameLabel(emailTemplate)
 }

@@ -77,6 +77,7 @@ import AuiSelectionResellerStatus from 'components/AuiSelectionResellerStatus'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
 import { useCreatedEntity } from 'src/composables/useCreatedEntity'
+import { contractLabel } from 'src/filters/resource'
 import baseFormMixin from 'src/mixins/base-form'
 export default {
     name: 'AuiNewReseller',
@@ -129,10 +130,12 @@ export default {
     computed: {
         initialContractOption () {
             const contract = this.contract ?? this.createdEntityFor('contract_id')
-            const contact = this.contact ?? contract?.contact_id_expand
-            if (contract && contact) {
+            if (contract) {
                 return {
-                    label: `${contract.id} - ${contact.email}`,
+                    label: contractLabel(
+                        contract,
+                        this.contact ?? contract.contact_id_expand
+                    ),
                     value: contract.id
                 }
             }

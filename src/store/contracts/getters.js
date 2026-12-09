@@ -1,5 +1,5 @@
 import { i18n } from 'boot/i18n'
-import { contactLabel } from 'src/filters/resource'
+import { contactLabel, contractLabel } from 'src/filters/resource'
 
 const EMPTY_OPTIONS_LIST = [{
     get label () {
@@ -9,14 +9,10 @@ const EMPTY_OPTIONS_LIST = [{
 }]
 
 export function filteredContractOptions (state) {
-    const contracts = []
-    state.filteredContracts.forEach((contract) => {
-        contracts.push({
-            label: `${contract.id} - ${contract.contact_id_expand?.email}`,
-            value: contract.id
-        })
-    })
-    return contracts
+    return state.filteredContracts.map((contract) => ({
+        label: contractLabel(contract),
+        value: contract.id
+    }))
 }
 
 export function filteredSystemContactsAsOptions (state) {

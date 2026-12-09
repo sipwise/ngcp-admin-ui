@@ -113,6 +113,7 @@ import AuiSelectTimeSet from 'components/AuiSelectTimeSet'
 import AuiCreateButton from 'components/buttons/AuiCreateButton'
 import AuiBaseForm from 'components/edit-forms/AuiBaseForm'
 import { useCreatedEntity } from 'src/composables/useCreatedEntity'
+import { contractLabel } from 'src/filters/resource'
 import baseFormMixin from 'src/mixins/base-form'
 import { mapGetters } from 'vuex'
 export default {
@@ -163,7 +164,7 @@ export default {
             const contract = this.contract ?? this.createdEntityFor('contract_id')
             if (contract) {
                 return {
-                    label: `${contract.id} - ${contract.contact_id_expand?.email}`,
+                    label: contractLabel(contract),
                     value: contract.id
                 }
             }

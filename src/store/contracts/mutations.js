@@ -6,6 +6,7 @@ export function filterContracts (state, payload) {
         state.filteredContracts = [...state.filteredContracts, ...contracts]
     } else {
         state.filteredContracts = contracts
+        state.contractSearchField = payload.searchField ?? null
     }
 }
 
