@@ -425,14 +425,6 @@ const routes = [
                     }
                 }
             },
-            {
-                name: 'ngcpVersionStatisticsSupport',
-                path: '/statistics/supportstatus',
-                component: () => import('pages/Proxy'),
-                meta: {
-                    proxy: true
-                }
-            }
         ]
     },
     {
