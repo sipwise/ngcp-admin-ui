@@ -110,7 +110,6 @@ export function configHelpButtonMap (config = {
         ['/timeset', `${config.baseUrl}/features_main/features_main.html#timesets_management`],
         ['/timeset/create', `${config.baseUrl}/features_main/features_main.html#_web_configuration_of_the_time_sets`],
         ['/timeset/:id/event', `${config.baseUrl}/features_main/features_main.html#_web_configuration_of_the_time_set_events`],
-        ['/callroutingverify', `${config.baseUrl}/basic_config_main/basic_config_main.html#call_routing_verification`],
         ['/batchprovisioning', `${config.baseUrl}/features_main/features_main.html#batch-provisioning`],
         ['/batchprovisioning/create', `${config.baseUrl}/features_main/features_main.html#batch-provisioning-via-admin-panel`],
         ['/batchprovisioning/templates/:id/form', `${config.baseUrl}/features_main/features_main.html#batch-provisioning-manual-entry`],

@@ -134,7 +134,6 @@ export default {
         },
         toolsRouteObjects () {
             return [
-                { name: 'callRoutingVerifyList' },
                 { name: 'peeringOverviewList' },
                 { name: 'batchProvisioningList' }
             ]

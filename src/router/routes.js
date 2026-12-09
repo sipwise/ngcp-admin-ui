@@ -91,35 +91,6 @@ const routes = [
             ...ncosSetsRoutes,
             ...batchProvisioningRoutes,
             {
-                name: 'callRoutingVerifyList',
-                path: '/callroutingverify',
-                component: () => import('pages/Proxy'),
-                meta: {
-                    $p: {
-                        operation: 'read',
-                        resource: 'tool.callroutingverify'
-                    },
-                    get label () {
-                        return i18n.global.t('Call Routing Verification')
-                    },
-                    icon: 'fas fa-tty',
-                    proxy: true,
-                    root: true
-                }
-            },
-            {
-                name: 'callRoutingVerifyCatchAll',
-                path: '/callroutingverify/:pathMatch(.*)',
-                component: () => import('pages/Proxy'),
-                meta: {
-                    $p: {
-                        operation: 'update',
-                        resource: 'tool.callroutingverify'
-                    },
-                    proxy: true
-                }
-            },
-            {
                 name: 'peeringOverviewList',
                 path: '/peeringoverview',
                 component: () => import('pages/Proxy'),
