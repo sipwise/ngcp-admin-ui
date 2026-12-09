@@ -70,6 +70,7 @@
                                 <aui-create-button
                                     :to="{ name: 'contactCreateCustomer' }"
                                     :label="$t('Create Contact')"
+                                    data-cy="aui-create-contact"
                                     :form-data="formData"
                                 />
                             </template>
