@@ -1,3 +1,13 @@
+ngcp-admin-ui (12.5.1.115+0~mr12.5.1.115) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [db88da2] MT#62469 add missing data-cy for customer creation page "create contact" button
+  * [d3d1e28] MT#62909 add missing data-cy for reseller details pages
+  * [8e11ee0] MT#65277 add missing data-cy for aui speeddial tests
+  * [9380953] MT#62410 add data-cy to customer details page
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Thu, 10 Dec 2026 15:18:49 +0100
+
 ngcp-admin-ui (12.5.1.114+0~mr12.5.1.114) unstable; urgency=medium
 
   * New release.
