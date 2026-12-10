@@ -1,3 +1,10 @@
+ngcp-admin-ui (26.0.1.62+0~mr26.0.1.62) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [48fe0d1] MT#66915 Fix time set permissions for read-only and reseller admins
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Thu, 10 Dec 2026 11:51:10 +0100
+
 ngcp-admin-ui (26.0.1.61+0~mr26.0.1.61) unstable; urgency=medium
 
   * New release.
