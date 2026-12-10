@@ -62,14 +62,14 @@
         "process": "0.11.10",
         "quasar": "2.32.2",
         "stream-browserify": "3.0.0",
-        "svgedit": "7.3.8",
-        "terser": "^5.49.0",
+        "svgedit": "7.5.0",
+        "terser": "^5.51.3",
         "validator": "13.15.35",
         "vis-timeline": "8.5.1",
         "vue": "3.5.44",
         "vue-chartjs": "5.3.4",
         "vue-codemirror": "6.1.1",
-        "vue-i18n": "11.4.14",
+        "vue-i18n": "11.4.27",
         "vue-json-pretty": "2.6.0",
         "vue-router": "4.5.1",
         "vue-simple-password-meter": "1.4.0",
@@ -134,7 +134,8 @@
         "tmp": "^0.2.6",
         "uuid@^8.3.2": "^11.1.1",
         "esbuild": "^0.28.1",
-        "@quasar/render-ssr-error": "^2.2.6"
+        "@quasar/render-ssr-error": "^2.2.6",
+        "websocket-driver": "^0.8.0"
     },
     "browserslist": [
         "last 1 version, not dead, ie >= 11"
