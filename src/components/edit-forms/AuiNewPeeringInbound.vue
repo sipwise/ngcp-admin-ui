@@ -40,7 +40,7 @@
                     @keyup.enter="submit"
                 />
                 <q-tooltip>
-                    {{ $t('A PCRE regex matching against the specified field (e.g. "^sip:.+{\'@\'}example\.org$" or "^sip:431") when matching against a full URI') }}
+                    {{ $t('A PCRE regex matching against the specified field (e.g. "^sip:.+{\'@\'}example\\.org$" or "^sip:431") when matching against a full URI') }}
                 </q-tooltip>
             </aui-base-form-field>
             <aui-base-form-field>

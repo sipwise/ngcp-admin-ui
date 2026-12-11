@@ -71,9 +71,11 @@
   /**
    * Extracts translation keys from methods such as `$t` and `$tc`.
    *
-   * - **regexp pattern**: (?:[$ .]tc?)\(
+   * - **regexp pattern**: (?<![\w$])\$?tc?\(
    *
-   *   **description**: Matches the sequence t( or tc(, optionally with either “$”, “.” or “ ” in front of it.
+   *   **description**: Matches the sequence t( or tc(, optionally prefixed with “$”, when it is not part of a
+   *   longer identifier. Any other character may precede it (“ ”, “.”, “(”, “"”, “{”, “!”, …), so calls such
+   *   as `notify(t('…'))` and `:label="t('…')"` are found too.
    *
    * - **regexp pattern**: (["'`])
    *
@@ -88,14 +90,51 @@
    *
    *   **description**: matches whatever was matched by capturing group 1 (e.g. the starting string character)
    *
+   * The captured text is unescaped like a JS string literal, so the key matches the one used at runtime
+   * (e.g. `'{\'@\'}'` becomes `{'@'}`). Template literals with `${…}` are dynamic keys: they are skipped
+   * with a warning instead of being added to the language files.
+   *
    * @param file a file object
    * @returns a list of translation keys found in `file`.
    */
 
 
+  const SIMPLE_ESCAPES = { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', 0: '\0' };
+  const LINE_CONTINUATIONS = ['\n', '\r', '\r\n', ' ', ' '];
+
+  function unescapeJsString(raw) {
+    return raw.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\r\n|[\s\S])/g, (match, seq) => {
+      if (seq.length > 1 && seq[0] === 'u') {
+        return String.fromCodePoint(parseInt(seq.replace(/[u{}]/g, ''), 16));
+      }
+      if (seq.length > 1 && seq[0] === 'x') {
+        return String.fromCharCode(parseInt(seq.slice(1), 16));
+      }
+      if (LINE_CONTINUATIONS.includes(seq)) {
+        return '';
+      }
+      return Object.prototype.hasOwnProperty.call(SIMPLE_ESCAPES, seq) ? SIMPLE_ESCAPES[seq] : seq;
+    });
+  }
+
   function extractMethodMatches(file) {
-    const methodRegExp = /(?:[$ .]tc?)\(\s*?(["'`])((?:[^\\]|\\.)*?)\1/g;
-    return [...getMatches(file, methodRegExp, 2)];
+    const methodRegExp = /(?<![\w$])\$?tc?\(\s*?(["'`])((?:[^\\]|\\.)*?)\1/g;
+    const matches = [];
+    let match;
+    while ((match = methodRegExp.exec(file.content)) !== null) {
+      const [, quote, rawKey] = match;
+      const line = (file.content.substring(0, match.index).match(/\n/g) || []).length + 1;
+      if (quote === '`' && rawKey.includes('${')) {
+        console.warn(`Skipping dynamic translation key (use named parameters instead): ${file.fileName}:${line} \`${rawKey}\``);
+        continue;
+      }
+      matches.push({
+        path: unescapeJsString(rawKey),
+        line,
+        file: file.fileName
+      });
+    }
+    return matches;
   }
 
   function extractComponentMatches(file) {

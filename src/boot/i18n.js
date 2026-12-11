@@ -1,6 +1,5 @@
-import messages, {
-    defaultLocale, getLanguageFromV1, pluralizationRules, setLanguage
-} from 'src/i18n'
+import messages, { defaultLocale, getLanguageFromV1, setLanguage } from 'src/i18n'
+import { pluralizationRules } from 'src/i18n/pluralization'
 import { getLocal } from 'src/local-storage'
 import { createI18n } from 'vue-i18n'
 
