@@ -110,6 +110,21 @@ export default [
             ]
         }
     },
+    // eslint-plugin-vue doesn't see a plain `export default {}` mixin as a component, so its
+    // vue/no-deprecated-* rules miss Vue 2 hooks there, which Vue 3 silently never calls.
+    {
+        files: ['src/mixins/**/*.js'],
+        ignores: ['src/mixins/**/*.jest.spec.js'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'ExportDefaultDeclaration > ObjectExpression > Property[key.name=/^(beforeDestroy|destroyed)$/]',
+                    message: 'Vue 3 never calls this Vue 2 hook: use beforeUnmount/unmounted.'
+                }
+            ]
+        }
+    },
     // Composables dispatch actions, never commit() directly — Rule 2 in
     // doc/composition-api.md. Tests may still commit() to seed store state.
     {

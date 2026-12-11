@@ -37,9 +37,9 @@ export default {
     async mounted () {
         await this.dataContextLoad()
     },
-    destroyed () {
+    unmounted () {
         this.destroyDataContext({
-            resourceObjectId: this.dataContextObjectId
+            resourceObjectId: this.dataContextLoadedObjectId ?? this.dataContextObjectId
         })
     },
     methods: {
@@ -50,6 +50,7 @@ export default {
             loadDataContext: WAIT_PAGE
         }),
         async dataContextLoad () {
+            this.dataContextLoadedObjectId = this.dataContextObjectId
             await this.loadDataContext({
                 resource: this.dataContextResource,
                 resourceId: this.dataContextResourceId,
