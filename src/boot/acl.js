@@ -1,6 +1,5 @@
 import {
     aclCan,
-    aclCanResource,
     aclCanResourceColumn,
     aclReset,
     aclSet
@@ -17,9 +16,6 @@ export default ({ app, router }) => {
         }
     })
     app.config.globalProperties.$aclCan = aclCan
-    app.config.globalProperties.$aclSet = aclSet
-    app.config.globalProperties.$aclReset = aclReset
-    app.config.globalProperties.$aclResource = aclCanResource
     app.config.globalProperties.$aclColumn = aclCanResourceColumn
     store.$aclCan = aclCan
     store.$aclSet = aclSet

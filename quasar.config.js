@@ -38,7 +38,6 @@ module.exports = configure(function (/* ctx */) {
             'vue-word-highlighter',
             'vue-json-pretty',
             'portal-vue',
-            'filters',
             'creation-session',
             'proxy-autorefresh-context',
             'e2e-testing',

@@ -22,7 +22,6 @@ function toVerbalBoolean (value) {
 
 export default ({ app }) => {
     app.config.globalProperties.$toBoolean = toBoolean
-    app.config.globalProperties.$toVerbalBoolean = toVerbalBoolean
     store.$toBoolean = toBoolean
     store.$toVerbalBoolean = toVerbalBoolean
 }
