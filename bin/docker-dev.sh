@@ -1,7 +1,7 @@
 #!/bin/bash
 
 BASEDIR=$(dirname "$0")
-DOCKER_IMAGE="docker.mgm.sipwise.com/ngcp-admin-ui-buster:$1"
+DOCKER_IMAGE="docker.mgm.sipwise.com/ngcp-admin-ui-trixie:$1"
 
 cd "$BASEDIR/.." || exit 1
 docker pull "$DOCKER_IMAGE"
