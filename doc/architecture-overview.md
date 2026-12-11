@@ -1,5 +1,7 @@
 # Architecture Overview
+
 Table of Contents
+
 - [High-Level Architecture](#high-level-architecture)
 - [Application Layers](#application-layers)
 - [Core Components](#core-components)
@@ -7,133 +9,134 @@ Table of Contents
 - [State Management](#state-management)
 - [Legacy Integration](#legacy-integration)
 
-
 ## High-Level Architecture
-The NGCP Admin UI is a modern Vue.js application that replaces the legacy Perl-based ngcp-panel. It follows a component-based architecture with clear separation of concerns between data management, UI components, and business logic.
 
-## Architecture Overview
-The application consists of several key layers:
+The NGCP Admin UI is a Vue 3 + Quasar 2 application that gradually replaces the legacy Perl-based ngcp-panel. It talks only to the NGCP REST API (v1 and the NestJS v2). Pages that are not migrated yet are embedded from ngcp-panel in an iframe.
 
-1. *UI Layer*: Vue.js components using the Quasar Framework
-2. *Data Layer*: Centralized API services and Vuex stores
-3. *Business Logic Layer*: helpers and mixins for shared logic
-4. *Legacy Integration Layer*: Proxy components for integrating with legacy pages
+The application consists of several layers:
+
+1. *UI Layer*: Vue components built with Quasar
+2. *Data Layer*: the API module (`src/api/ngcpAPI.js`) and the Vuex store modules
+3. *Business Logic Layer*: helpers, composables and (older) mixins with shared logic
+4. *Legacy Integration Layer*: proxy components that embed legacy pages
 
 ## Application Layers
 
 ### UI Layer
-The UI layer is built with Vue.js and Quasar Framework, following these principles:
 
-- *Component-Based Design*: Reusable UI components with clear interfaces
+- *Component-Based Design*: reusable `Aui*` components with clear interfaces (see [COMPONENTS.md](COMPONENTS.md))
 - *Consistent Styling*: Quasar components with custom styling
-- *Internationalization*: All text is internationalized using vue-i18n
-- *Responsive Layout*: Adapts to different screen sizes
+- *Internationalization*: all text goes through vue-i18n (`$t('English text')`)
+- *Responsive Layout*: adapts to different screen sizes
 
 Key UI component categories:
 
-- *Page Components*: Top-level route components (pages)
-- *AUI Components*: Reusable UI building blocks (components)
-- *Layout Components*: Define the application structure (layouts)
+- *Page Components*: route components (`src/pages`)
+- *AUI Components*: reusable UI building blocks (`src/components`)
+- *Layout Components*: the application frame (`src/layouts`)
+
+New components use `<script setup>`; most existing ones still use the Options API with mixins. See [composition-api.md](composition-api.md).
 
 ### Data Layer
-See [data-layer.md](data-layer.md) for more info.
-The data layer handles all communication with the NGCP backend:
 
-- *Centralized API Module*: All API calls go through `ngcpAPI.js`
-- *Vuex Store Modules*: State management organized by resource
-- *Store Generators*: Reduce boilerplate for common data patterns
-- *Error Handling*: Standardized error handling and notifications
+See [DATA-LAYER.md](DATA-LAYER.md) for details.
+
+- *Centralized API Module*: all REST calls go through `src/api/ngcpAPI.js`, which also normalises v1 and v2 list responses into one shape
+- *Vuex Store Modules*: one module per domain in `src/store/<module>/`
+- *Store Generators*: the `SelectLazy` generator creates the store code behind `AuiSelectLazy` dropdowns
+- *Error Handling*: standardized error handling and notifications
 
 ### Business Logic Layer
-Business logic is separated from UI components:
 
-- *Helpers*: Utility functions for common operations (helpers)
-- *Mixins*: Shared component behavior (mixins) - more info in [data-layer.md](data-layer.md).
+- *Helpers*: plain functions in `src/helpers`
+- *Composables*: `src/composables/use*.js`, the only place `<script setup>` code reaches the store from (see [composition-api.md](composition-api.md))
+- *Mixins*: shared Options API behaviour in `src/mixins`, being replaced by composables
 
 ### Legacy Integration Layer
-See [proxy-components.md](proxy-components.md) for more info.
-A proxy component system allows integration with legacy ngcp-panel pages:
 
-- *Proxy Components*: Embed legacy pages within iframes
-- *History Management*: Ensure proper navigation between old and new pages
+See [proxy-component.md](proxy-component.md) for details.
+
+- *Proxy Components*: embed legacy pages within iframes
+- *History Management*: keep navigation between old and new pages consistent
 
 ## Core Components
 
 ### AUI Component Library
-The application includes a custom component library:
 
-- *aui-data-table*: Advanced data grid with CRUD operations
-- *AuiSelectLazy*: Lazy-loading select component
-- *AuiForm*: Form handling with validation
-- *AuiDialog*: Modal dialogs and confirmations
+- `AuiDataTable`: data grid with server-side pagination, search and CRUD actions
+- `AuiSelectLazy`: select that loads its options page by page from a SelectLazy store generator
+- `AuiBaseForm`, `AuiBaseAddPage`, `AuiBaseEditContext`: the form and create/edit page wrappers
+- `AuiDataContext` and `useDataContext`: load the resource of a context (detail) page into the `page` store module
 
 ### Routing System
-The routing system (router) defines:
 
-- *Route Structure*: Hierarchy of pages and views
-- *Route Guards*: Authentication and permission checks with ACL integration (`aclCanInternal()` in `src/boot/acl.js`)
-- *Route Metadata*: Additional information for rendering
+`src/router/routes.js` assembles the per-module routes from `src/router/module-routes/*.js`. See [routing-and-access-control.md](routing-and-access-control.md).
+
+- *Route Structure*: a hierarchy of pages, linked by `meta.parentPath` for menus and breadcrumbs
+- *Route Guards*: a global `beforeEach` in `src/boot/acl.js` sends the user to the 403 page when `store.$routeMeta.$isRouteAccessible(to, user)` fails
+- *Route Metadata*: permissions, licenses, platform requirements, label, icon
 
 ### API Services
-API services abstract backend communication:
 
-- *Resource-Based API*: Endpoints organized by resource type
-- *Authentication*: Automatic token handling and refresh
-- *Error Normalization*: Consistent error format
-- *Request Cancellation*: Support for cancelling in-flight requests
+- *Resource-Based API*: paths are built from the resource name and id
+- *Authentication*: the JWT from login is added to every request; a 401 (or a 403 "invalid user") logs the user out. There is no token refresh
+- *Error Normalization*: consistent error messages (`handleRequestError`)
+- *Request Cancellation*: cancel tokens for in-flight requests
 
 ## Data Flow
 
-Component Initialization Flow
+### Component Initialization Flow
 
 1. Component mounts
-2. Component dispatches Vuex action
-3. Action calls API service
+2. Component dispatches a Vuex action (through a composable in `<script setup>`)
+3. Action calls the API module
 4. API returns data
 5. Store updates state
 6. Component reactively renders updated data
 
 ### CRUD Operation Flow
-1. User triggers action (create/edit/delete)
-2. Component calls API directly or via store
-3. API performs operation
+
+1. User triggers an action (create/edit/delete)
+2. Component dispatches a store action (some older components call the API directly)
+3. API performs the operation
 4. Store updates local state if needed
 5. UI updates to reflect changes
 6. Success/error notification shown
 
 ### Proxy Component Flow
-1. Vue router navigates to proxy component
-2. Proxy component loads legacy URL in iframe
+
+1. Vue Router navigates to the proxy component
+2. Proxy component loads the legacy URL in an iframe
 3. Legacy page loads and communicates via postMessage
-4. Navigation events synchronized between new and old UI
+4. Navigation events are synchronized between the new and old UI
 
 ## State Management
+
 ### Vuex Store Structure
-The application uses Vuex with a modular approach:
-```js
-// names are just illustrative
-store/
-├── index.js             # Root store configuration
-├── modules/             # Domain-specific modules
-│   ├── subscribers.js   # Subscriber management
-│   ├── domains.js       # Domain management
-│   └── ...
-└── plugins/             # Store plugins
-    └── store-generator.js  # Generates common store patterns
+
+```text
+src/store/
+├── index.js            # store factory: registers the modules, the generators and the error decorator
+├── storeGenerator.js   # store generator registry
+├── sgSelectLazy.js     # the SelectLazy generator
+├── selectLazy/         # shared SelectLazy configurations
+├── subscribers/        # one directory per domain module:
+│   ├── index.js        #   state, getters, mutations, actions
+│   └── actions.js ...
+└── ...
 ```
 
-## Store Generators
-Store generators reduce boilerplate by creating standard store patterns:
+`src/store/index.js` wraps every action with `storeExceptionsDecorator` (error notification, then re-throw).
 
-- For components that need lazy-loaded data (SelectLazy)
-- For managing entities with CRUD operations
-- For form state management (FormData)
+### Store Generators
+
+`SelectLazy` is the only generator type: a module lists its dropdown sources in `generatorConfig.SelectLazy`, and the generator adds the action, mutation, getter and state each one needs. See [DATA-LAYER.md](DATA-LAYER.md#vuex-store-and-store-generators).
 
 ## Legacy Integration
-### Proxy Component System
-The proxy component system allows integration with legacy pages:
 
-- URL Mapping: Maps new routes to legacy URLs
-- Session Handling: Maintains single session between old and new
-- Navigation Synchronization: Ensures back/forward works correctly
-- Migration Strategy: Plan for gradually moving features to the new system
+### Proxy Component System
+
+- URL Mapping: maps new routes to legacy URLs
+- Session Handling: keeps a single session between old and new UI
+- Navigation Synchronization: keeps back/forward working
+- Migration Strategy: features move to native pages one at a time; new features get a native page

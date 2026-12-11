@@ -12,15 +12,29 @@
 
 The application uses a centralized API module `src/api/ngcpAPI.js` that provides standardized functions for interacting with the NGCP backend:
 
-- `apiGet(resource, id)` - Fetch single resource
-- `apiGetList(params)` - Low-level function to fetch paginated lists
-- `apiGetPaginatedList(options, pagination)` - High-level function for tables with sorting and filtering
-- `apiPost(resource, data)` - Create new resource
-- `apiPatch(resource, id, data)` - Update existing resource
-- `apiDelete(resource, id)` - Delete resource
-- `apiFetchEntity(resource, id)` - Convenience method for retrieving single entities
-- `apiCreateCancelObject()` - For creating cancellable requests
-- `apiIsCanceledRequest(exception)` - For checking if a request was canceled
+Most functions take one options object; the path is `resource/resourceId`, or `options.path` when there is no `resource`. They return the axios response unless noted.
+
+- `apiGet({ resource, resourceId, path, config })` - Fetch a resource or a raw list response. `config` is the axios config (`params`, `headers`, ...)
+- `apiGetList({ resource, params, headers, rows })` - Fetch one page and return `{ items, lastPage, totalItems }`
+- `apiGetPaginatedList(options, pagination)` - Build `page`/`rows`/`order_by`/search params from a Quasar table `pagination` and the `options` (`resource`, `filter`, `resourceSearchField`, `resourceSearchWildcard`, `resourceDefaultFilters`), then call `apiGetList`
+- `apiFetchEntity(resource, resourceId, config)` - Fetch a single entity and return its body
+- `apiFetchEntityAndRelations(resource, resourceId, relations)` - Fetch an entity and the entities its `*_id` fields point to
+- `apiPost({ resource, data, config })` - Create (`Prefer: return=representation`); `apiPostMinimal` and `apiPostBlob` are variants
+- `apiPut({ resource, resourceId, data, config })` - Replace; `apiPutMinimal` is a variant
+- `apiPatch({ resource, resourceId, method, field, value, config })` - One JSON-Patch operation (`method` is the `op`). Prefer the wrappers `apiPatchReplace`, `apiPatchAdd`, `apiPatchReplaceFull`, `apiPatchRemoveFull`
+- `apiDelete({ resource, resourceId, path, config })` - Delete
+- `apiCreateCancelObject()` - Create a cancel token for a request
+- `apiIsCanceledRequest(exception)` - Check whether an error comes from a canceled request
+
+### Response normalisation
+
+`initAPI` (`src/api/ngcpAPI.js`) registers a response interceptor, `normaliseApiResponseBody`, so callers see one list shape for both APIs:
+
+- API v1 (HAL): the items under `_embedded` become `response.data.items`, without their `_links`.
+- API v2 (`v2/…` resources, NestJS): `{ data, total_count }` becomes `items`, and `data` is removed.
+- In both cases `total_count` becomes `totalCount`.
+
+`apiGetList` relies on this: it returns `items` (or `[response.data]` for a single object) and `totalItems` from `totalCount`. Request interceptors add the JWT, the `X-NGCP-Admin-UI: 1` header, the JSON / JSON-Patch content type, and `soft_expand=1` whenever `expand` is set.
 
 ### API Function Selection Guide
 
@@ -96,20 +110,20 @@ The component can be configured declaratively through props:
 
 - `table-id`: Identifier for the table
 - `resource`: API resource to fetch data from
-- `resource-type`: Type of resource (usually "api")
+- `resource-type` (required): `api` for the REST API, or `ajax` for the legacy ngcp-panel AJAX endpoints (with `resource-alt`)
 - `resource-search-field`: Default field for quick search
 - `resource-search-wildcard`: Enable wildcard searching
 - `resource-singular`: Singular form of the resource name for labels
 - `columns`: Column configuration array
 - `deletable`: Enable delete functionality
-- `editable`: Enable inline editing
+- `editable`: Show the edit actions (still gated by `$aclCan('update', 'entity.<resource>')`). Inline cell editing is per column: `editable` plus a `component` in the column definition
 - `searchable`: Enable search functionality
 - `row-actions`: Custom actions for rows
 - `search-criteria-config`: Advanced search configuration
 
 ### Data Retrieval: Server-Side Processing
 
-Under the hood, the component uses `apiGetPaginatedList` for fetching data with:
+The component dispatches its `data-request-action` prop, `dataTable/request` by default (`src/store/dataTable/actions.js`). That action calls `apiGetPaginatedList` (or `ajaxGetPaginatedList` for `resource-type="ajax"`) and stores the rows in the `dataTable` module, keyed by `table-id`. This covers:
 
 - Initial load on mount
 - Pagination handling
@@ -118,44 +132,22 @@ Under the hood, the component uses `apiGetPaginatedList` for fetching data with:
 
 ### Store Integration
 
-While the component can work with direct API calls, it's commonly integrated with the SelectLazy store generator:
+Tables don't use the SelectLazy store generator: that is for `AuiSelectLazy` dropdowns (see [Store Generator: "SelectLazy" type](#store-generator-selectlazy-type)). Load extra data for a page through the entity's own store module with `mapActions`/`mapState` (Options API) or a composable (`<script setup>`, see `doc/composition-api.md`):
 
 ```js
-// Store module configuration for table data
-export default {
-    namespaced: true,
-    generatorConfig: {
-        SelectLazy: [{
-            name: 'subscribersList',
-            accumulateData: false, // Usually false for table data
-            apiOptions: {
-                resource: 'subscribers'
-            },
-            actionPayloadTransformationFn: tablePayloadTransformation
-        }]
-    }
-}
-```
-
-In components, use Vuex's `mapActions` and `mapState`:
-
-```js
-// As seen in real components
 import { mapActions, mapState } from 'vuex'
 
 export default {
-    // ...
     computed: {
         ...mapState('subscribers', [
             'is2FaEnabled'
-        ]),
+        ])
     },
     methods: {
         ...mapActions('subscribers', [
             'resetSubscriberOtp',
             'getSubscriber2FAPreferences'
-        ]),
-        // Custom component methods
+        ])
     }
 }
 ```
@@ -234,8 +226,8 @@ At the API layer, all HTTP errors are handled through axios interceptors:
 - Response Error Handling: Errors from non-2xx HTTP responses are caught and normalized before reaching the caller
 - Error Normalization: Two functions in `src/api/common` handle error normalization:
   - `handleRequestError` (exported) — Mutates the `AxiosError` in-place: extracts the message from `response.data.message` (for API v2 adding the single failures of `response.data.errors`, see [API v2 Error Body](#api-v2-error-body)), patches `response.data.message` with the normalized string, and re-throws the same `AxiosError`. When the response has no usable JSON message — e.g. a 502/503/504 rendered as an nginx HTML error page instead of JSON — it falls back to `getHttpErrorMessage` (`src/helpers/http-error.js`), which parses the real status/reason (from the nginx `<title>`, or `statusText`) instead of surfacing axios's generic "Request failed with status code NNN". This is the single chokepoint used by every `apiGet`/`apiPost`/`apiPut`/`apiPatch`/`apiDelete` call in `ngcpAPI.js` (and `ajaxGet`/`ajaxPost` in `ngcpPanelAPI.js`), so it also covers `apiGetPaginatedList`/`apiGetList` — the data-fetch path behind `aui-data-table` — without each call site needing its own error handling.
-  - `handleResponseError` (private) — Converts the error into a typed `ApiResponseError` with a clean `code` and `message` string.
-- Authentication Handling: Special logic detects `401` errors and triggers automatic logout
+  - `handleResponseError` (private) — Converts the error into a typed `ApiResponseError` with a clean `code` and `message` string. Only the older `get`/`post`/`patch` helpers in `src/api/common.js` use it, not `ngcpAPI.js`.
+- Authentication Handling: `interceptorRejection` treats a `401`, a `403` with the message "invalid user", or a redirect to `/login` as an expired session: it shows the session-expired message and logs out
 
 The interceptor system is set up once when the API module initializes:
 
@@ -282,8 +274,15 @@ The full description is in the Errors section of the REST API guide.
 The helpers in `src/helpers/http-error.js`:
 
 - `getApiErrorMessage(data, formatEntry)` builds the text `handleRequestError` shows: `"Validation failed: Status must be one of …"`, or only the failures when the summary repeats the first one. Pass `formatEntry` to add a location to each entry.
-- `getApiErrorSummary(data)` returns the summary, or null when it repeats the first failure, for callers that lay out the failures themselves. The phonebook CSV import (`store/phonebookEntries/actions.js`) shows each failure on its own line with the CSV line in bold, through `showGlobalErrorHtml` (`src/helpers/ui.js`, texts escaped with `escapeHtml`), and marks the error as handled. After `handleRequestError` the API summary is in `err.apiMessage`, because `response.data.message` already holds the full text: pass `{ ...err.response.data, message: err.apiMessage }`.
+- `getApiErrorSummary(data)` returns the summary, or null when it repeats the first failure, for callers that lay out the failures themselves. After `handleRequestError` the API summary is in `err.apiMessage`, because `response.data.message` already holds the full text: pass `{ ...err.response.data, message: err.apiMessage }`.
 - `getApiErrorEntriesForItem(data, key)` returns the entries of one item of a bulk request (pointer `/<key>` or `/<key>/…`; the key is the index for an array body (POST) and the id for a body keyed by id (PUT/PATCH)), e.g. to show the error on the right row as in `updateCustomerSpeedDials` (`store/customers/actions.js`).
+
+For uploads (CSV or iCalendar files) that fail per line, `src/helpers/upload-errors.js` does this layout for you:
+
+- `withUploadErrors(request, getLabel)` runs the request; when the API answers with `errors`, it shows them one per line, each after the bold label `getLabel(pointer)` returns (none for `null`), through `showGlobalErrorHtml` (texts escaped with `escapeHtml`). It then throws an error already marked as handled.
+- `showUploadErrors(data, getLabel)` does only the display part.
+
+Used by the phonebook CSV import (`store/phonebookEntries/actions.js`, label = the CSV line) and the time set iCalendar upload (`store/timeSets/actions.js`, label = the event).
 
 A new v2 call through the `ngcpAPI.js` methods needs nothing else for the notification. Showing errors on single fields or rows, or adding the location to the text, is up to the caller, which still has `err.response.data.errors`.
 
@@ -373,7 +372,7 @@ const updatedModule = {
         }
     },
     mutations: {
-        testSuccess(state, data) { state.test_data = data }
+        testSuccess (state, data) { state.test_data = data }
     },
     getters: {
         testOptions() { return state.test_data }
@@ -381,7 +380,8 @@ const updatedModule = {
     state() {
         test_data: [],
         test_dataTotalCount: 0,
-        test_requestParams: {}
+        test_requestParams: {},
+        test_loading: false
     }
 }
 ```
@@ -391,42 +391,37 @@ const updatedModule = {
 ### Payload Transformation
 
 The `actionPayloadTransformationFn` transforms UI parameters to API parameters. You can configure it in generatorConfig.
-Receives the raw payload from the UI action and must return the final options/payload passed to the API call (the object the generator will pass to apiGetList / apiGetPaginatedList). Typically calls `defaultFilterPayloadTransformation` to get the base params, then augments or remaps them for the specific resource (add `order_by`/`order_by_direction`, include extra filters, change param names, add resource or apiOptions, etc.).
+It receives the payload the component dispatched and returns the query `params` the generator passes to `apiGetList` (merged with `apiOptions`). It typically calls `defaultFilterPayloadTransformation` (`src/api/common.js`), then adds or renames params for the resource. Shared transformations live in `src/store/selectLazy/generatorConfig.js`.
 
 Example of how they work together:
 
-1. Component dispatches store action with UI payload (filters, pagination, sorting).
-2. Store generator calls `actionPayloadTransformationFn(payload)`.
-3. `actionPayloadTransformationFn` usually calls `defaultFilterPayloadTransformation(payload)` then adds resource-specific fields and returns final options.
-4. Generator calls `apiGetList` / `apiGetPaginatedList` with that returned options.
+1. `AuiSelectLazy` dispatches the generated action with a payload: the typed filter (a string or `{ filter, page, ... }`).
+2. The generated action calls `actionPayloadTransformationFn(payload)`.
+3. That function usually calls `defaultFilterPayloadTransformation(payload)`, then adds resource-specific params.
+4. The action calls `apiGetList({ ...apiOptions, params })`, and fills in missing pages when `accumulateData` is on.
 
 ```js
-// generic helper (provided by repo)
-function defaultFilterPayloadTransformation(payload) {
-  return {
-    params: {
-      page: payload.pagination?.page || 1,
-      rows: payload.pagination?.rowsPerPage || 10,
-    },
-    filter: payload.filter || ''
-  }
+// src/api/common.js (simplified): the typed text becomes a wildcard search on `name`
+export function defaultFilterPayloadTransformation (payload) {
+    const transformedPayload = typeof payload === 'string'
+        ? { filter: payload }
+        : { ...payload }
+    const filter = (transformedPayload.filter ?? '').trim()
+    delete transformedPayload.filter
+    if (filter.length > 0) {
+        transformedPayload.name = `*${filter}*`
+    }
+    return transformedPayload
 }
 
-// per-store item transform (configured as actionPayloadTransformationFn)
-function tablePayloadTransformation(payload) {
-  const base = defaultFilterPayloadTransformation(payload)
-
-  // add table-specific sorting mapping
-  if (payload.sorting) {
-    base.params.order_by = payload.sorting.sortBy
-    base.params.order_by_direction = payload.sorting.descending ? 'desc' : 'asc'
-  }
-
-  // add resource-specific fixed options
-  return Object.assign({}, base, {
-    resource: 'subscribers',
-    resourceSearchField: ['username', 'email']
-  })
+// src/store/selectLazy/generatorConfig.js: contacts are searched by email,
+// and `resellerId` becomes the `reseller_id` filter
+function contactPayloadTransformationFn (payload) {
+    let transformedPayload = defaultFilterPayloadTransformation(payload)
+    transformedPayload.email = transformedPayload.name
+    delete transformedPayload.name
+    transformedPayload = resellerPayloadTransformation(transformedPayload)
+    return transformedPayload
 }
 ```
 

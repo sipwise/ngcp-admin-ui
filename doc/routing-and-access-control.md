@@ -3,24 +3,25 @@
 This document describes the routing system, route guards and ACL integration used in the application, with concrete examples from the repo.
 
 ## Key files
-- `src/router/*` — route definitions and router setup (entry usually `src/router/index.js`)
+- `src/router/index.js` — router setup; `src/router/routes.js` assembles the per-module route arrays from `src/router/module-routes/*.js` (add new routes there)
 - `src/boot/acl.js` — registers the global route guard and bootstraps ACL helpers (see example below)
-- `src/acl/*` — ACL implementation (helpers: aclCan, aclSet, ...)
-- `src/boot/store` — provides `store.$routeMeta` used by the guard
-- `src/router/common` — common router constants (e.g. `PATH_ERROR_403`)
+- `src/acl/*` — ACL implementation: one permission file per admin role, mapped in `src/acl/index.js` (helpers: `aclCan`, `aclSet`, ...)
+- `src/boot/route-helper.js` — builds the logical route tree and defines `$routeMeta` (on the app and on the store), used by the guard, menus and breadcrumbs
+- `src/router/common.js` — common router constants (e.g. `PATH_ERROR_403`) and route factories (`createJournalRoute`, ...)
 
 ## High-level behavior
 - A global router guard runs on every navigation and decides whether the route is accessible for the current user.
 - The guard delegates the access decision to `store.$routeMeta.$isRouteAccessible(to, user)`.
 - If access is denied the router redirects to a 403 error route (`PATH_ERROR_403`).
 - ACL helpers are initialized from the user's permissions and exposed globally for components/templates.
+- There is no `requiresAuth` meta. Authentication is a separate global guard in `src/boot/auth.js`: without a JWT every route except the public ones (login, password recovery) redirects to `PATH_LOGIN`; with a JWT, `/` and the login page redirect into the app. A 401 from the API logs the user out.
 
 ## 404 Not Found Handling
 - In non-SSR builds, the final `/:pathMatch(.*)` route displays `AuiPageError404` for unmatched URLs.
 - The 404 page uses `MainLayout`, so the navigation bar and side menu remain visible.
 - Keep a module-specific catch-all while that module contains proxied pages. This should be removed after the last proxied page is migrated.
 
-## Global guard (actual repo example)
+## Global guard
 The guard is registered in `src/boot/acl.js`. This is the authoritative check for route access:
 
 ```js
@@ -42,10 +43,11 @@ Notes:
 ## How route metadata is used
 Each route can include a `meta` object used by the guard and by UI code. The guard expects route-specific access rules inside `meta`. Common meta fields used across the repo:
 
-- `meta.requiresAuth` — route requires authenticated user
-- `meta.$p` — required permission keys
-- `meta.licenses` — used by license checks to hide/show routes based on available licenses
-- `meta.platformVersions` — used to restrict route access based on platform version (e.g. PRO, CARRIER)
+- `meta.$p` — `{ operation, resource }`, the permission the guard checks (`resource` is `entity.<api-resource>` or `page.<x>`)
+- `meta.capability` — a user capability the guard requires (e.g. `'cloudpbx'`, checked with the `user/hasCapability` getter)
+- `meta.platformInfo` — a path in `platformInfo` that must be truthy for the guard (e.g. `'batch_provisioning'`, `'callflow'`, `'voucher'`)
+- `meta.platformVersions` — platform types allowed by the guard (e.g. `[PLATFORM_PRO, PLATFORM_CARRIER]`), compared to `platformInfo.type`
+- `meta.licenses` — licenses the page needs. Not checked by the guard: `MainLayout` and `AuiDetailsPage` hide the menu and show a banner instead (see [License Handling](#license-handling-in-carrierpro-vs-ce-platforms))
 - `get label` — getter that provides the human-friendly route name (menu builders, breadcrumbs or UI code read route.meta.label to render the label. )
 - `parentPath` — used by menu builders to determine parent-child relationships between routes
 - `children` — used by menu builders to define child routes
@@ -54,7 +56,7 @@ Each route can include a `meta` object used by the guard and by UI code. The gua
 - `icon` — used by menu builders to show an icon for the route
 - `hideFromPageMenu` — tells the UI not to show that route in the page-level/context menu (the list of actions/child pages shown inside a resource page).
 
-Example route (illustrative; adapt to your actual routes file):
+Example route (from `src/router/module-routes/header-manipulations.js`):
 
 ```js
 {
@@ -79,11 +81,12 @@ Example route (illustrative; adapt to your actual routes file):
 ```
 
 ## store.$routeMeta
-- Provided by a store plugin and contains helpers to evaluate route accessibility.
-- `store.$routeMeta.$isRouteAccessible(route, user)` typically:
-  - reads `route.meta` entries
-  - checks user permissions/capabilities against required permissions
-  - returns boolean
+- Defined in `src/boot/route-helper.js` and set on both `store.$routeMeta` and `app.config.globalProperties.$routeMeta`. Besides the access check it has the menu/breadcrumb helpers `$routePath`, `$routeChildren`, `$routeSiblings`, `$label`, `$icon`.
+- `$isRouteAccessible(route, user)` returns true only when all of these hold:
+  - `meta.$p`: `aclCan(operation, resource)`; for `entity.admins` with an `:id` param, also the per-object check (`$own`) with the user
+  - `meta.platformInfo`: that path in `platformInfo` is truthy
+  - `meta.capability`: the user has the capability
+  - `meta.platformVersions`: includes `platformInfo.type`
 
 Guard: `src/boot/acl.js` calls `store.$routeMeta.$isRouteAccessible`.
 
@@ -92,18 +95,21 @@ During boot (`src/boot/acl.js`) the user's permissions are loaded into the ACL s
 
 ```js
 // ngcp-admin-ui/src/boot/acl.js
-aclSet(store.getters['user/permissions'])
 app.config.globalProperties.$aclCan = aclCan
-app.config.globalProperties.$aclSet = aclSet
-app.config.globalProperties.$aclReset = aclReset
-app.config.globalProperties.$aclResource = aclCanResource
 app.config.globalProperties.$aclColumn = aclCanResourceColumn
 store.$aclCan = aclCan
+store.$aclSet = aclSet
+store.$aclReset = aclReset
+aclSet(store.getters['user/permissions'])
 ```
 
-This exposes helper functions everywhere:
-- In templates / scripts: `this.$aclCan('permission.key')`
-- In store or plain JS: `store.$aclCan('permission.key')`
+The helpers (`src/acl/index.js`):
+- `aclCan(operation, resource, resourceObject?, user?)`: `operation` is `create`, `read`, `update` or `delete`; `resource` is a dotted key such as `entity.subscribers` or `page.dashboard`. Pass `resourceObject` and `user` for the per-object rules (`$own`).
+  When the key has no rule for the operation (nor `$all`/`$ref`), the check falls back to the parent key **one level up only**: `entity.subscribers.columns.lock` falls back to `entity.subscribers.columns`, never to `entity.subscribers`. So column rules don't inherit from the entity's `$p`: define them under `columns`.
+- `aclCanResource(operation, resource)`: shorthand for `aclCan(operation, 'entity.' + resource)`. Not a global property: import it from `src/acl`.
+- `aclCanResourceColumn(operation, resource, column, resourceObject?, user?)`: checks `entity.<resource>.columns.<column>`. Available as `$aclColumn`.
+
+Templates and Options API code use `$aclCan` / `$aclColumn`; `<script setup>` and plain JS import the functions from `src/acl`; store actions use `this.$aclCan` (the store copy).
 
 Use these helpers to hide/show UI elements rather than duplicating permission checks.
 
@@ -112,15 +118,23 @@ Use these helpers to hide/show UI elements rather than duplicating permission ch
 Component template gating example:
 
 ```html
-<button v-if="$aclCan('subscribers.create')">Create subscriber</button>
+<q-btn
+    v-if="$aclCan('create', 'entity.subscribers')"
+    :label="$t('Add Subscriber')"
+/>
 ```
 
 Component code gating example:
 
 ```js
 // inside component script
-if (this.$aclCan('subscribers.edit')) {
-  // show edit UI or proceed
+if (this.$aclCan('update', 'entity.subscribers', subscriber, this.user)) {
+    // show edit UI or proceed
+}
+
+// a single column of a resource
+if (this.$aclColumn('update', 'subscribers', 'lock')) {
+    // ...
 }
 ```
 
@@ -139,8 +153,8 @@ License handling is currently implemented in several layers:
 1. **Route-level handling (meta.licenses)**
 
    * At the route level, licenses are defined via `meta.licenses`.
-   * In `MainLayout` and `AuiDetailsPage`, a watcher uses the `hasLicense` getter to verify whether the user has the required license to access that specific menu or feature.
-   * If `hasLicense` returns `false`, the app displays a banner with the message:
+   * In `MainLayout` and `AuiDetailsPage`, a watcher uses the `user/hasLicenses` getter (`hasLicenses(route.meta.licenses)`, true when every listed license is active) to decide whether to show the menu of that page.
+   * If it returns `false`, the app displays a banner with the message:
      > *"Please contact your Account Manager to activate this feature."*
    * On CE platforms, this check always returns `true`, effectively disabling license restrictions in the frontend.
 
