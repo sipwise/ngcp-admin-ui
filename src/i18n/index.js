@@ -28,7 +28,7 @@ export const pluralizationRules = {
 
 const loadedLanguages = [defaultLocale]
 async function loadLanguageAsync (lang) {
-    if (i18n.locale !== lang && !loadedLanguages.includes(lang)) {
+    if (i18n.global.locale !== lang && !loadedLanguages.includes(lang)) {
         const language = lang === 'en-US' ? 'en' : lang
         await import(
             /* webpackChunkName: "lang-[request]" */
@@ -51,7 +51,6 @@ export async function setLanguage (lang) {
     const language = !lang || lang === 'en-us' ? 'en-US' : lang
     await loadLanguageAsync(language)
     setLocal('language', language)
-    i18n.locale = language
     i18n.global.locale = language
     import(
     /* webpackInclude: /(en-US|de|es|fr|it)\.js$/ */
@@ -108,8 +107,13 @@ export function storeLanguageV1 (lang) {
     }
 }
 
+/**
+ * Reads the reactive global locale, so computed properties and watchers that call it
+ * (e.g. the `lang` of the V1 iframe in Proxy.vue) update when the language changes.
+ * @returns {string}
+ */
 export function getCurrentLangAsV1Format () {
-    return convertLangV2toV1(i18n.locale)
+    return convertLangV2toV1(i18n.global.locale)
 }
 
 function patchKeysForFallback (messages = {}) {
