@@ -30,24 +30,24 @@ export default {
             'resellersCardInfoHasError'
         ]),
         resellersCount () {
-            return this.resellersCardInfo?.resellers
+            return this.resellersCardInfo?.reseller_count
         },
         resellersItems () {
             return [
                 {
                     icon: { name: 'fas fa-network-wired', color: this.iconsDefaultColor },
-                    title: this.$t('Domain | Domains', Number(this.resellersCardInfo?.domains || 0)),
-                    value: this.resellersCardInfo?.domains
+                    title: this.$t('Domain | Domains', Number(this.resellersCardInfo?.domain_count || 0)),
+                    value: this.resellersCardInfo?.domain_count
                 },
                 {
                     icon: { name: 'fas fa-user-tie', color: this.iconsDefaultColor },
-                    title: this.$t('Customer | Customers', Number(this.resellersCardInfo?.customers || 0)),
-                    value: this.resellersCardInfo?.customers
+                    title: this.$t('Customer | Customers', Number(this.resellersCardInfo?.customer_count || 0)),
+                    value: this.resellersCardInfo?.customer_count
                 },
                 {
                     icon: { name: 'fas fa-user', color: this.iconsDefaultColor },
-                    title: this.$t('Subscriber | Subscribers', Number(this.resellersCardInfo?.subscribers || 0)),
-                    value: this.resellersCardInfo?.subscribers
+                    title: this.$t('Subscriber | Subscribers', Number(this.resellersCardInfo?.subscriber_count || 0)),
+                    value: this.resellersCardInfo?.subscriber_count
                 }
             ]
         }

@@ -30,19 +30,19 @@ export default {
             'peeringCardInfoHasError'
         ]),
         peeringCount () {
-            return this.peeringCardInfo?.groups
+            return this.peeringCardInfo?.group_count
         },
         peeringItems () {
             return [
                 {
                     icon: { name: 'fas fa-server', color: this.iconsDefaultColor },
-                    title: this.$t('Peering Server | Peering Servers', Number(this.peeringCardInfo?.servers || 0)),
-                    value: this.peeringCardInfo?.servers
+                    title: this.$t('Peering Server | Peering Servers', Number(this.peeringCardInfo?.server_count || 0)),
+                    value: this.peeringCardInfo?.server_count
                 },
                 {
                     icon: { name: 'fas fa-exchange-alt', color: this.iconsDefaultColor },
-                    title: this.$t('Peering Rule | Peering Rules', Number(this.peeringCardInfo?.rules || 0)),
-                    value: this.peeringCardInfo?.rules
+                    title: this.$t('Peering Rule | Peering Rules', Number(this.peeringCardInfo?.rule_count || 0)),
+                    value: this.peeringCardInfo?.rule_count
                 }
             ]
         }

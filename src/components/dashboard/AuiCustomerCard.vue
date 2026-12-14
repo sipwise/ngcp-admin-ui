@@ -30,19 +30,19 @@ export default {
             'customerCardInfoHasError'
         ]),
         customersCount () {
-            return this.customerCardInfo?.customers
+            return this.customerCardInfo?.customer_count
         },
         customerItems () {
             return [
                 {
                     icon: { name: 'fas fa-address-card', color: this.iconsDefaultColor },
-                    title: this.$t('Contact | Contacts', Number(this.customerCardInfo?.contacts || 0)),
-                    value: this.customerCardInfo?.contacts
+                    title: this.$t('Contact | Contacts', Number(this.customerCardInfo?.contact_count || 0)),
+                    value: this.customerCardInfo?.contact_count
                 },
                 {
                     icon: { name: 'fas fa-user', color: this.iconsDefaultColor },
-                    title: this.$t('Subscriber | Subscribers', Number(this.customerCardInfo?.subscribers || 0)),
-                    value: this.customerCardInfo?.subscribers
+                    title: this.$t('Subscriber | Subscribers', Number(this.customerCardInfo?.subscriber_count || 0)),
+                    value: this.customerCardInfo?.subscriber_count
                 }
             ]
         }

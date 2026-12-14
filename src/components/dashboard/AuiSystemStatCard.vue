@@ -39,38 +39,40 @@ export default {
         sysStatColor () {
             const undefinedStateColor = this.iconsDefaultColor
             const apiToColorMap = {
-                error: 'negative',
-                warning: 'warning',
+                errors: 'negative',
+                warnings: 'warning',
                 ok: 'positive'
             }
-            return apiToColorMap[this.sysStatCardInfo?.overallStatus?.status] || undefinedStateColor
+            return apiToColorMap[this.sysStatCardInfo?.status] || undefinedStateColor
         },
         sysStatBtnIcon () {
             const undefinedStateIcon = { name: 'fas fa-question', color: this.iconsDefaultColor }
             const apiToBtnIconMap = {
-                error: { name: 'fas fa-exclamation-triangle', color: 'negative' },
-                warning: { name: 'fas fa-exclamation-triangle', color: 'warning' },
+                errors: { name: 'fas fa-exclamation-triangle', color: 'negative' },
+                warnings: { name: 'fas fa-exclamation-triangle', color: 'warning' },
                 ok: { name: 'far fa-check-circle', color: this.iconsDefaultColor }
             }
-            return apiToBtnIconMap[this.sysStatCardInfo?.overallStatus?.status] || undefinedStateIcon
+            return apiToBtnIconMap[this.sysStatCardInfo?.status] || undefinedStateIcon
         },
         sysStatText () {
-            const apiSateToTextMap = {
-                error: this.$t('Errors'),
-                warning: this.$t('Warnings'),
+            const apiStateToTextMap = {
+                errors: this.$t('Errors'),
+                warnings: this.$t('Warnings'),
                 ok: this.$t('No issues')
             }
-            return apiSateToTextMap[this.sysStatCardInfo?.overallStatus?.status] || null
+            return apiStateToTextMap[this.sysStatCardInfo?.status] || null
         },
         sysStatItems () {
             const statusIcon = this.sysStatBtnIcon
             const getClassIfLongValue = (value, className = 'aui-status-long-value') => (String(value).length > 12) ? className : undefined
-            const emergencyModeValue = (Number(this.sysStatCardInfo?.emergencyMode || 0) > 0) ? this.$t('Emergency Mode') : this.$t('Ok')
+            const emergencyModeDomains = this.sysStatCardInfo?.emergency_mode_domains
+            const emergencyModeValue = (Number(emergencyModeDomains || 0) > 0) ? this.$t('Emergency Mode') : this.$t('Ok')
             const applicationsValue =
-                (this.sysStatCardInfo?.emergencyMode === undefined || this.sysStatCardInfo?.emergencyMode === null)
-                    ? this.sysStatCardInfo?.emergencyMode
+                (emergencyModeDomains === undefined || emergencyModeDomains === null)
+                    ? emergencyModeDomains
                     : emergencyModeValue
-            const showErrorsPopup = this.sysStatCardInfo?.overallStatus?.status !== 'ok'
+
+            const showErrorsPopup = this.sysStatCardInfo?.problems?.length > 0
             return [
                 {
                     icon: statusIcon,
@@ -88,12 +90,6 @@ export default {
             ]
         }
     },
-    watch: {
-        async '$i18n.locale' () {
-            // Note: SysStat has locale related response, so we need reload the data if we change locale
-            await this.fetchSysStatCardInfo()
-        }
-    },
     async mounted () {
         await this.fetchSysStatCardInfo()
     },
@@ -102,11 +98,16 @@ export default {
             fetchSysStatCardInfo: 'loading-sysStatCardInfo'
         }),
         showErrors () {
+            const problemsByType = {}
+            for (const problem of this.sysStatCardInfo?.problems || []) {
+                problemsByType[problem.type] ??= []
+                problemsByType[problem.type].push(problem)
+            }
             this.$q.dialog({
                 component: AuiErrorsListDialog,
                 componentProps: {
                     title: this.$t('System errors'),
-                    items: this.sysStatCardInfo?.overallStatus?.problems
+                    items: problemsByType
                 }
             })
         }

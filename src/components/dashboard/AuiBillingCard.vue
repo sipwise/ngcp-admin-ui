@@ -30,38 +30,38 @@ export default {
             'billingCardInfoHasError'
         ]),
         billingCount () {
-            return this.billingCardInfo?.profiles
+            return this.billingCardInfo?.billing_profile_count
         },
         billingItems () {
             const getCorrectedValue = (value) =>
-                (this.billingCardInfoHasError && value === undefined) ? null : (Number(value || 0) / 100.0).toFixed(2)
+                (this.billingCardInfoHasError && value === undefined) ? null : Number(value || 0).toFixed(2)
 
             const items = [
                 {
                     acl: 'page.dashboard.card.billing.peeringCosts',
                     icon: { name: 'fas fa-money-check-alt', color: this.iconsDefaultColor },
                     title: this.$t('Peering Costs'),
-                    value: getCorrectedValue(this.billingCardInfo?.peeringSum)
+                    value: getCorrectedValue(this.billingCardInfo?.peering_costs)
                 },
                 {
                     acl: 'page.dashboard.card.billing.resellerRevenue',
                     icon: { name: 'fas fa-dollar-sign', color: this.iconsDefaultColor },
                     title: this.$t('Reseller Revenue'),
-                    value: getCorrectedValue(this.billingCardInfo?.resellerSum)
+                    value: getCorrectedValue(this.billingCardInfo?.reseller_charges)
 
                 },
                 {
                     acl: 'page.dashboard.card.billing.resellerCost',
                     icon: { name: 'fas fa-money-check-alt', color: this.iconsDefaultColor },
                     title: this.$t('Reseller Cost'),
-                    value: getCorrectedValue(this.billingCardInfo?.resellerSum)
+                    value: getCorrectedValue(this.billingCardInfo?.reseller_charges)
 
                 },
                 {
                     acl: 'page.dashboard.card.billing.customerRevenue',
                     icon: { name: 'fas fa-dollar-sign', color: this.iconsDefaultColor },
                     title: this.$t('Customer Revenue'),
-                    value: getCorrectedValue(this.billingCardInfo?.customerSum)
+                    value: getCorrectedValue(this.billingCardInfo?.customer_charges)
                 }
             ]
 
