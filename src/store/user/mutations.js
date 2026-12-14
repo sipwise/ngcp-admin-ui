@@ -53,9 +53,13 @@ export function logoutSucceeded (state) {
     state.OTPSecret = null
 }
 
+export function passwordExpired (state, { username, otpRequired }) {
+    state.expiredPasswordLogin = { username, otpRequired }
+}
+
 export function passwordChangeFailed (state, error) {
     state.passwordChangeState = 'failed'
-    state.passwordChangeError = error.split("'").slice(-2, -1)[0].split(',').join(', ')
+    state.passwordChangeError = error
 }
 
 export function passwordChangeRequesting (state) {
@@ -66,6 +70,7 @@ export function passwordChangeRequesting (state) {
 export function passwordChangeSuccess (state) {
     state.passwordChangeState = 'succeeded'
     state.passwordChangeError = null
+    state.expiredPasswordLogin = null
 }
 
 export function entityCreationInitialized (state) {

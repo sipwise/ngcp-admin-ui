@@ -1,4 +1,4 @@
-import { getApiErrorEntriesForItem, getApiErrorMessage } from 'src/helpers/http-error'
+import { getApiErrorEntriesForItem, getApiErrorMessage, getValidationFailedErrors } from 'src/helpers/http-error'
 
 function errorBody (errorCode, message, errors) {
     return {
@@ -115,5 +115,26 @@ describe('getApiErrorEntriesForItem', () => {
         expect(getApiErrorEntriesForItem(data, 0)).toEqual([])
         expect(getApiErrorEntriesForItem(errorBody('NOT_FOUND', 'Not Found'), 0)).toEqual([])
         expect(getApiErrorEntriesForItem(undefined, 0)).toEqual([])
+    })
+})
+
+describe('getValidationFailedErrors', () => {
+    it('returns the failures of a v1 validation message', () => {
+        const message = "Validation failed. field='new_password', input='*****', " +
+            "errors='Must be at least 12 characters long,Must contain at least 1 digit'"
+        expect(getValidationFailedErrors(message)).toBe('Must be at least 12 characters long, Must contain at least 1 digit')
+    })
+
+    it('joins the failures of several fields and keeps quotes inside a failure', () => {
+        const message = "Validation failed. field='username', input='', errors='Can't be empty'; " +
+            "field='new_password', input='*****', errors='Too short'"
+        expect(getValidationFailedErrors(message)).toBe("Can't be empty; Too short")
+    })
+
+    it('returns any other message unchanged', () => {
+        expect(getValidationFailedErrors('Invalid username or password')).toBe('Invalid username or password')
+        expect(getValidationFailedErrors("Fields 'username' and 'password' are required for unauthenticated requests."))
+            .toBe("Fields 'username' and 'password' are required for unauthenticated requests.")
+        expect(getValidationFailedErrors(undefined)).toBeUndefined()
     })
 })

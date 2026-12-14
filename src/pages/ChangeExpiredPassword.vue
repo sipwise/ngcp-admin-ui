@@ -56,6 +56,49 @@
                         </q-item>
                     </div>
 
+                    <aui-input-username
+                        v-model.trim="username"
+                        outlined
+                        :label="$t('Username')"
+                        data-cy="username-field"
+                        :error="v$.username.$errors.length > 0"
+                        :error-message="$errMsg(v$.username.$errors)"
+                        @keyup.enter="changePasswordAction"
+                    />
+
+                    <aui-input-password
+                        v-model.trim="password"
+                        outlined
+                        :label="$t('Current Password')"
+                        data-cy="current-password-field"
+                        :error="v$.password.$errors.length > 0"
+                        :error-message="$errMsg(v$.password.$errors)"
+                        @keyup.enter="changePasswordAction"
+                    />
+
+                    <q-input
+                        v-if="otpRequired"
+                        v-model.trim="otp"
+                        outlined
+                        label-color="primary"
+                        autocomplete="one-time-code"
+                        :label="$t('OTP Code')"
+                        :hint="$t('Use the Authenticator app to generate the verification code.')"
+                        data-cy="otp-code"
+                        :error="v$.otp.$errors.length > 0"
+                        :error-message="$errMsg(v$.otp.$errors)"
+                        @keyup.enter="changePasswordAction"
+                    >
+                        <template
+                            #prepend
+                        >
+                            <q-icon
+                                name="password"
+                                color="primary"
+                            />
+                        </template>
+                    </q-input>
+
                     <aui-input-scored-password
                         v-model.trim="newPassword"
                         outlined
@@ -71,36 +114,17 @@
                         @keyup.enter="changePasswordAction"
                     />
 
-                    <q-input
-                        ref="passwordRetypeInput"
+                    <aui-input-password
                         v-model.trim="passwordRetype"
                         outlined
                         clearable
-                        label-color="primary"
-                        icon="lock"
                         :label="$t('Password Retype')"
                         data-cy="password-retype-field"
-                        type="password"
                         autocomplete="new-password"
                         :error="v$.passwordRetype.$errors.length > 0"
                         :error-message="$errMsg(v$.passwordRetype.$errors)"
                         @keyup.enter="changePasswordAction"
-                    >
-                        <template
-                            #prepend
-                        >
-                            <q-icon
-                                name="lock"
-                                color="primary"
-                            />
-                        </template>
-                    </q-input>
-                    <div
-                        inline-actions
-                        class="q-pa-md"
-                    >
-                        {{ $t('Please add your OLD password in the login pop-up.') }}
-                    </div>
+                    />
                     <div class="row justify-center">
                         <q-btn
                             data-cy="sign-in"
@@ -108,6 +132,8 @@
                             color="primary"
                             icon="arrow_forward"
                             :label="$t('Change password')"
+                            :loading="isPasswordChangeRequesting"
+                            :disable="isPasswordChangeRequesting"
                             @click="changePasswordAction"
                         />
                     </div>
@@ -119,23 +145,31 @@
 
 <script>
 import useValidate from '@vuelidate/core'
-import { required } from '@vuelidate/validators'
+import { required, requiredIf } from '@vuelidate/validators'
 import SipwiseLogo from 'components/SipwiseLogo'
+import AuiInputPassword from 'components/input/AuiInputPassword'
 import AuiInputScoredPassword from 'components/input/AuiInputScoredPassword'
+import AuiInputUsername from 'components/input/AuiInputUsername'
 import { showGlobalErrorMessage, showGlobalSuccessMessage } from 'src/helpers/ui'
 import { PATH_LOGIN } from 'src/router/common'
 import { mapWaitingActions } from 'vue-wait'
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions, mapGetters, mapState } from 'vuex'
 
 export default {
     name: 'ChangeExpiredPassword',
     components: {
+        AuiInputPassword,
         AuiInputScoredPassword,
+        AuiInputUsername,
         SipwiseLogo
     },
     data () {
         return {
             v$: useValidate(),
+            username: '',
+            password: '',
+            otp: '',
+            otpRequired: false,
             newPassword: '',
             passwordStrengthScore: null,
             passwordRetype: '',
@@ -144,6 +178,15 @@ export default {
     },
     validations () {
         return {
+            username: {
+                required
+            },
+            password: {
+                required
+            },
+            otp: {
+                required: requiredIf(() => this.otpRequired)
+            },
             newPassword: {
                 required
             },
@@ -155,6 +198,13 @@ export default {
         }
     },
     computed: {
+        ...mapState('user', [
+            'expiredPasswordLogin',
+            'passwordChangeState'
+        ]),
+        isPasswordChangeRequesting () {
+            return this.passwordChangeState === 'requesting'
+        },
         ...mapGetters('user', [
             'passwordChangeError',
             'hasPasswordChangeSucceeded',
@@ -170,9 +220,16 @@ export default {
         },
         hasPasswordChangeFailed (value) {
             if (value) {
+                if (this.passwordChangeError === 'Invalid OTP') {
+                    this.otpRequired = true
+                }
                 showGlobalErrorMessage(this.passwordChangeError)
             }
         }
+    },
+    created () {
+        this.username = this.expiredPasswordLogin?.username || ''
+        this.otpRequired = this.expiredPasswordLogin?.otpRequired || false
     },
     async mounted () {
         const customGuidelines = await this.fetchPreLoginPasswordInfo()
@@ -192,7 +249,10 @@ export default {
             this.v$.$touch()
             if (this.v$.$errors.length === 0) {
                 return this.passwordChange({
-                    new_password: this.newPassword
+                    username: this.username,
+                    password: this.password,
+                    otp: this.otpRequired ? this.otp : undefined,
+                    newPassword: this.newPassword
                 })
             }
         },

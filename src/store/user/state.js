@@ -27,6 +27,7 @@ export default function () {
         capabilities: null,
         platformInfo: null,
         passwordChangeState: null,
-        passwordChangeError: null
+        passwordChangeError: null,
+        expiredPasswordLogin: null
     }
 }

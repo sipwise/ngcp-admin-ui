@@ -3,9 +3,10 @@ import _ from 'lodash'
 import {
     apiFetchEntity,
     apiGet,
+    apiPostMinimal,
     httpApi
 } from 'src/api/ngcpAPI'
-import { ajaxGet, ajaxPost, loginJwt } from 'src/api/ngcpPanelAPI'
+import { ajaxGet, loginJwt } from 'src/api/ngcpPanelAPI'
 import { getCapabilitiesWithoutError, getPlatformInfo } from 'src/api/user'
 import {
     deleteJwt,
@@ -14,7 +15,7 @@ import {
     hasJwt,
     setJwt
 } from 'src/auth'
-import { getHttpErrorMessage } from 'src/helpers/http-error'
+import { getHttpErrorMessage, getValidationFailedErrors } from 'src/helpers/http-error'
 import { dismissSessionExpiredMessage, showGlobalErrorMessage } from 'src/helpers/ui'
 import { getCurrentLangAsV1Format } from 'src/i18n'
 import {
@@ -90,6 +91,10 @@ async function handleLoginError (err, { commit, state, dispatch, options, router
     // Handle Password expired case
     } else if ([403].includes(status) && ['Password expired'].includes(errorMessage)) {
         commit('loginFailed', i18n.global.t('Password expired'))
+        commit('passwordExpired', {
+            username: options.username,
+            otpRequired: options.otp !== undefined
+        })
         return router.push({ path: PATH_CHANGE_PASSWORD })
 
     // Handle general authentication errors
@@ -286,14 +291,21 @@ export async function loadMenuState (context) {
     context.commit('pinMenu', getLocal('menuPinned'))
 }
 
-export async function passwordChange ({ commit }, options) {
+export async function passwordChange ({ commit }, { username, password, otp, newPassword }) {
     commit('passwordChangeRequesting')
     try {
-        await ajaxPost('/api/passwordchange/', {
-            new_password: options.new_password
+        await apiPostMinimal({
+            resource: 'passwordchange',
+            data: {
+                username,
+                password,
+                ...(otp ? { otp } : {}),
+                new_password: newPassword
+            }
         })
     } catch (err) {
-        return commit('passwordChangeFailed', err.response?.data?.message || getHttpErrorMessage(err, i18n.global.t('Unexpected error')))
+        return commit('passwordChangeFailed', getValidationFailedErrors(err.response?.data?.message) ||
+            getHttpErrorMessage(err, i18n.global.t('Unexpected error')))
     }
 
     commit('passwordChangeSuccess')

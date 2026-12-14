@@ -71,3 +71,16 @@ export function getApiErrorEntriesForItem (data, key) {
     const itemPointer = `/${String(key).replaceAll('~', '~0').replaceAll('/', '~1')}`
     return entries.filter(({ pointer }) => pointer === itemPointer || pointer?.startsWith(`${itemPointer}/`))
 }
+
+/**
+ * The failures of an API v1 form validation message, e.g.
+ * "Validation failed. field='new_password', input='*****', errors='Too short,No digit'" gives "Too short, No digit".
+ * Any other message is returned unchanged.
+ */
+export function getValidationFailedErrors (message) {
+    const matches = [...String(message ?? '').matchAll(/errors='(.*?)'(?=; field=|$)/g)]
+    if (matches.length === 0) {
+        return message
+    }
+    return matches.map(([, errors]) => errors.split(',').join(', ')).join('; ')
+}
