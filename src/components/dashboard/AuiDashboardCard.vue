@@ -60,8 +60,14 @@
             >
                 <q-item
                     dense
-                    :class="{ 'q-pl-none': item.clickable }"
+                    :clickable="!!item.clickable"
+                    @click="onItemClick(item)"
                 >
+                    <q-tooltip
+                        v-if="item.clickable && item.tooltip"
+                    >
+                        {{ item.tooltip }}
+                    </q-tooltip>
                     <q-item-section
                         avatar
                     >
@@ -69,16 +75,9 @@
                             &nbsp;
                         </div>
                         <q-icon
-                            v-if="item.icon && !item.clickable"
+                            v-else
                             :color="item.icon.color"
                             :name="item.icon.name"
-                        />
-                        <q-btn
-                            v-if="item.icon && item.clickable"
-                            flat
-                            :color="item.icon.color"
-                            :icon="item.icon.name"
-                            @click="item.action()"
                         />
                     </q-item-section>
 
@@ -121,57 +120,66 @@
     </q-card>
 </template>
 
-<script>
-export default {
-    name: 'AuiDashboardCard',
-    props: {
-        title: {
-            type: String,
-            default: ''
-        },
-        count: {
-            type: Number,
-            default: null
-        },
-        countTitle: {
-            type: String,
-            default: ''
-        },
-        buttonTitle: {
-            type: String,
-            default: ''
-        },
-        buttonRouteTo: {
-            type: [Object, String],
-            required: true
-        },
-        itemsList: {
-            type: Array,
-            default: () => []
-        },
-        loading: {
-            type: Boolean,
-            default: false
-        },
-        error: {
-            type: Boolean,
-            default: false
-        }
-    },
-    methods: {
-        isNoValue (value) {
-            return value === undefined || value === null
-        },
-        replaceNullValue (value) {
-            return this.isNoValue(value) ? this.$t('n/a') : value
-        },
-        customizeValueClass (value) {
-            return {
-                'aui-value-error': this.error && this.isNoValue(value)
-            }
-        }
-    }
+<script setup>
+import { useI18n } from 'vue-i18n'
 
+defineOptions({ name: 'AuiDashboardCard' })
+
+const props = defineProps({
+    title: {
+        type: String,
+        default: ''
+    },
+    count: {
+        type: Number,
+        default: null
+    },
+    countTitle: {
+        type: String,
+        default: ''
+    },
+    buttonTitle: {
+        type: String,
+        default: ''
+    },
+    buttonRouteTo: {
+        type: [Object, String],
+        required: true
+    },
+    itemsList: {
+        type: Array,
+        default: () => []
+    },
+    loading: {
+        type: Boolean,
+        default: false
+    },
+    error: {
+        type: Boolean,
+        default: false
+    }
+})
+
+const { t } = useI18n()
+
+function isNoValue (value) {
+    return value === undefined || value === null
+}
+
+function replaceNullValue (value) {
+    return isNoValue(value) ? t('n/a') : value
+}
+
+function onItemClick (item) {
+    if (item.clickable) {
+        item.action()
+    }
+}
+
+function customizeValueClass (value) {
+    return {
+        'aui-value-error': props.error && isNoValue(value)
+    }
 }
 </script>
 

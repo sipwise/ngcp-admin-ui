@@ -25,32 +25,19 @@
     </q-page>
 </template>
 
-<script>
+<script setup>
 import AuiBillingCard from 'components/dashboard/AuiBillingCard'
 import AuiCustomerCard from 'components/dashboard/AuiCustomerCard'
 import AuiPeeringCard from 'components/dashboard/AuiPeeringCard'
 import AuiResellerCard from 'components/dashboard/AuiResellerCard'
 import AuiSystemStatCard from 'components/dashboard/AuiSystemStatCard'
-import { mapState } from 'vuex'
-export default {
-    name: 'AuiDashboardPage',
-    components: {
-        AuiSystemStatCard,
-        AuiBillingCard,
-        AuiPeeringCard,
-        AuiResellerCard,
-        AuiCustomerCard
-    },
-    computed: {
-        ...mapState('user', [
-            'platformInfo'
-        ]),
-        isSystemStatAvailable () {
-            return ['sppro', 'carrier'].includes(this.platformInfo?.type)
-        },
-        iconsDefaultColor () {
-            return 'grey-6'
-        }
-    }
-}
+import { useUser } from 'src/composables/useUser'
+import { computed } from 'vue'
+
+defineOptions({ name: 'AuiDashboardPage' })
+
+const iconsDefaultColor = 'grey-6'
+
+const { platformInfo } = useUser()
+const isSystemStatAvailable = computed(() => ['sppro', 'carrier'].includes(platformInfo.value?.type))
 </script>

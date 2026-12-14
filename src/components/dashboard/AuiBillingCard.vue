@@ -1,80 +1,67 @@
 <template>
     <aui-dashboard-card
         :title="$t('Billing')"
-        :count="billingCount"
-        :count-title="$t('Billing Profile | Billing Profiles', Number(billingCount || 0))"
+        :count="billingProfileCount"
+        :count-title="$t('Billing Profile | Billing Profiles', Number(billingProfileCount || 0))"
         :button-title="$t('Configure')"
         :button-route-to="{ name: 'billingProfileList' }"
         :items-list="billingItems"
-        :loading="$wait.is('loading-billingCardInfo')"
-        :error="billingCardInfoHasError"
+        :loading="loading"
+        :error="hasError"
     />
 </template>
 
-<script>
+<script setup>
 import AuiDashboardCard from 'components/dashboard/AuiDashboardCard'
-import { mapWaitingActions } from 'vue-wait'
-import { mapState } from 'vuex'
-export default {
-    name: 'AuiBillingCard',
-    components: { AuiDashboardCard },
-    props: {
-        iconsDefaultColor: {
-            type: String,
-            required: true
-        }
-    },
-    computed: {
-        ...mapState('dashboard', [
-            'billingCardInfo',
-            'billingCardInfoHasError'
-        ]),
-        billingCount () {
-            return this.billingCardInfo?.billing_profile_count
-        },
-        billingItems () {
-            const getCorrectedValue = (value) =>
-                (this.billingCardInfoHasError && value === undefined) ? null : Number(value || 0).toFixed(2)
+import { aclCan } from 'src/acl'
+import { useDashboardStatistics } from 'src/composables/useDashboardStatistics'
+import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 
-            const items = [
-                {
-                    acl: 'page.dashboard.card.billing.peeringCosts',
-                    icon: { name: 'fas fa-money-check-alt', color: this.iconsDefaultColor },
-                    title: this.$t('Peering Costs'),
-                    value: getCorrectedValue(this.billingCardInfo?.peering_costs)
-                },
-                {
-                    acl: 'page.dashboard.card.billing.resellerRevenue',
-                    icon: { name: 'fas fa-dollar-sign', color: this.iconsDefaultColor },
-                    title: this.$t('Reseller Revenue'),
-                    value: getCorrectedValue(this.billingCardInfo?.reseller_charges)
+defineOptions({ name: 'AuiBillingCard' })
 
-                },
-                {
-                    acl: 'page.dashboard.card.billing.resellerCost',
-                    icon: { name: 'fas fa-money-check-alt', color: this.iconsDefaultColor },
-                    title: this.$t('Reseller Cost'),
-                    value: getCorrectedValue(this.billingCardInfo?.reseller_charges)
-
-                },
-                {
-                    acl: 'page.dashboard.card.billing.customerRevenue',
-                    icon: { name: 'fas fa-dollar-sign', color: this.iconsDefaultColor },
-                    title: this.$t('Customer Revenue'),
-                    value: getCorrectedValue(this.billingCardInfo?.customer_charges)
-                }
-            ]
-
-            return items.filter((item) => this.$aclCan('read', item.acl))
-        }
-    },
-    async mounted () {
-        await this.fetchBillingCardInfo()
-    },
-    methods: {
-        ...mapWaitingActions('dashboard', {
-            fetchBillingCardInfo: 'loading-billingCardInfo'
-        })
+const props = defineProps({
+    iconsDefaultColor: {
+        type: String,
+        required: true
     }
+})
+
+const { t } = useI18n()
+const { statistics: billing, hasError, loading, load } = useDashboardStatistics('billing')
+
+const billingProfileCount = computed(() => billing.value.billing_profile_count)
+
+function formatAmount (value) {
+    return (hasError.value && value === undefined) ? null : Number(value || 0).toFixed(2)
 }
+
+const billingItems = computed(() => [
+    {
+        acl: 'page.dashboard.card.billing.peeringCosts',
+        icon: { name: 'fas fa-money-check-alt', color: props.iconsDefaultColor },
+        title: t('Peering Costs'),
+        value: formatAmount(billing.value.peering_costs)
+    },
+    {
+        acl: 'page.dashboard.card.billing.resellerRevenue',
+        icon: { name: 'fas fa-dollar-sign', color: props.iconsDefaultColor },
+        title: t('Reseller Revenue'),
+        value: formatAmount(billing.value.reseller_charges)
+    },
+    {
+        acl: 'page.dashboard.card.billing.resellerCost',
+        icon: { name: 'fas fa-money-check-alt', color: props.iconsDefaultColor },
+        title: t('Reseller Cost'),
+        value: formatAmount(billing.value.reseller_charges)
+    },
+    {
+        acl: 'page.dashboard.card.billing.customerRevenue',
+        icon: { name: 'fas fa-dollar-sign', color: props.iconsDefaultColor },
+        title: t('Customer Revenue'),
+        value: formatAmount(billing.value.customer_charges)
+    }
+].filter((item) => aclCan('read', item.acl)))
+
+onMounted(load)
 </script>

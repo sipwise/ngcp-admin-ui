@@ -1,64 +1,51 @@
 <template>
     <aui-dashboard-card
         :title="$t('Resellers')"
-        :count="resellersCount"
-        :count-title="$t('Reseller | Resellers', Number(resellersCount || 0))"
+        :count="resellers.reseller_count"
+        :count-title="$t('Reseller | Resellers', Number(resellers.reseller_count || 0))"
         :button-title="$t('Configure')"
         :button-route-to="{ name: 'resellerList' }"
-        :items-list="resellersItems"
-        :loading="$wait.is('loading-resellerCardInfo')"
-        :error="resellersCardInfoHasError"
+        :items-list="resellerItems"
+        :loading="loading"
+        :error="hasError"
     />
 </template>
 
-<script>
+<script setup>
 import AuiDashboardCard from 'components/dashboard/AuiDashboardCard'
-import { mapWaitingActions } from 'vue-wait'
-import { mapState } from 'vuex'
-export default {
-    name: 'AuiResellerCard',
-    components: { AuiDashboardCard },
-    props: {
-        iconsDefaultColor: {
-            type: String,
-            required: true
-        }
-    },
-    computed: {
-        ...mapState('dashboard', [
-            'resellersCardInfo',
-            'resellersCardInfoHasError'
-        ]),
-        resellersCount () {
-            return this.resellersCardInfo?.reseller_count
-        },
-        resellersItems () {
-            return [
-                {
-                    icon: { name: 'fas fa-network-wired', color: this.iconsDefaultColor },
-                    title: this.$t('Domain | Domains', Number(this.resellersCardInfo?.domain_count || 0)),
-                    value: this.resellersCardInfo?.domain_count
-                },
-                {
-                    icon: { name: 'fas fa-user-tie', color: this.iconsDefaultColor },
-                    title: this.$t('Customer | Customers', Number(this.resellersCardInfo?.customer_count || 0)),
-                    value: this.resellersCardInfo?.customer_count
-                },
-                {
-                    icon: { name: 'fas fa-user', color: this.iconsDefaultColor },
-                    title: this.$t('Subscriber | Subscribers', Number(this.resellersCardInfo?.subscriber_count || 0)),
-                    value: this.resellersCardInfo?.subscriber_count
-                }
-            ]
-        }
-    },
-    async mounted () {
-        await this.fetchResellerCardInfo()
-    },
-    methods: {
-        ...mapWaitingActions('dashboard', {
-            fetchResellerCardInfo: 'loading-resellerCardInfo'
-        })
+import { useDashboardStatistics } from 'src/composables/useDashboardStatistics'
+import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+defineOptions({ name: 'AuiResellerCard' })
+
+const props = defineProps({
+    iconsDefaultColor: {
+        type: String,
+        required: true
     }
-}
+})
+
+const { t } = useI18n()
+const { statistics: resellers, hasError, loading, load } = useDashboardStatistics('resellers')
+
+const resellerItems = computed(() => [
+    {
+        icon: { name: 'fas fa-network-wired', color: props.iconsDefaultColor },
+        title: t('Domain | Domains', Number(resellers.value.domain_count || 0)),
+        value: resellers.value.domain_count
+    },
+    {
+        icon: { name: 'fas fa-user-tie', color: props.iconsDefaultColor },
+        title: t('Customer | Customers', Number(resellers.value.customer_count || 0)),
+        value: resellers.value.customer_count
+    },
+    {
+        icon: { name: 'fas fa-user', color: props.iconsDefaultColor },
+        title: t('Subscriber | Subscribers', Number(resellers.value.subscriber_count || 0)),
+        value: resellers.value.subscriber_count
+    }
+])
+
+onMounted(load)
 </script>

@@ -10,9 +10,12 @@ export function useUser () {
 
     const user = computed(() => store.state.user.user)
 
+    const platformInfo = computed(() => store.state.user.platformInfo)
+
     return {
         isCustomerCare,
         isReseller,
+        platformInfo,
         user
     }
 }

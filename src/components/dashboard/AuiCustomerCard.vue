@@ -1,59 +1,46 @@
 <template>
     <aui-dashboard-card
         :title="$t('Customers')"
-        :count="customersCount"
-        :count-title="$t('Customer | Customers', Number(customersCount || 0))"
+        :count="customers.customer_count"
+        :count-title="$t('Customer | Customers', Number(customers.customer_count || 0))"
         :button-title="$t('Configure')"
         :button-route-to="{ name: 'customerList' }"
         :items-list="customerItems"
-        :loading="$wait.is('loading-customerCardInfo')"
-        :error="customerCardInfoHasError"
+        :loading="loading"
+        :error="hasError"
     />
 </template>
 
-<script>
+<script setup>
 import AuiDashboardCard from 'components/dashboard/AuiDashboardCard'
-import { mapWaitingActions } from 'vue-wait'
-import { mapState } from 'vuex'
-export default {
-    name: 'AuiCustomerCard',
-    components: { AuiDashboardCard },
-    props: {
-        iconsDefaultColor: {
-            type: String,
-            required: true
-        }
-    },
-    computed: {
-        ...mapState('dashboard', [
-            'customerCardInfo',
-            'customerCardInfoHasError'
-        ]),
-        customersCount () {
-            return this.customerCardInfo?.customer_count
-        },
-        customerItems () {
-            return [
-                {
-                    icon: { name: 'fas fa-address-card', color: this.iconsDefaultColor },
-                    title: this.$t('Contact | Contacts', Number(this.customerCardInfo?.contact_count || 0)),
-                    value: this.customerCardInfo?.contact_count
-                },
-                {
-                    icon: { name: 'fas fa-user', color: this.iconsDefaultColor },
-                    title: this.$t('Subscriber | Subscribers', Number(this.customerCardInfo?.subscriber_count || 0)),
-                    value: this.customerCardInfo?.subscriber_count
-                }
-            ]
-        }
-    },
-    async mounted () {
-        await this.fetchCustomerCardInfo()
-    },
-    methods: {
-        ...mapWaitingActions('dashboard', {
-            fetchCustomerCardInfo: 'loading-customerCardInfo'
-        })
+import { useDashboardStatistics } from 'src/composables/useDashboardStatistics'
+import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+defineOptions({ name: 'AuiCustomerCard' })
+
+const props = defineProps({
+    iconsDefaultColor: {
+        type: String,
+        required: true
     }
-}
+})
+
+const { t } = useI18n()
+const { statistics: customers, hasError, loading, load } = useDashboardStatistics('customers')
+
+const customerItems = computed(() => [
+    {
+        icon: { name: 'fas fa-address-card', color: props.iconsDefaultColor },
+        title: t('Contact | Contacts', Number(customers.value.contact_count || 0)),
+        value: customers.value.contact_count
+    },
+    {
+        icon: { name: 'fas fa-user', color: props.iconsDefaultColor },
+        title: t('Subscriber | Subscribers', Number(customers.value.subscriber_count || 0)),
+        value: customers.value.subscriber_count
+    }
+])
+
+onMounted(load)
 </script>
