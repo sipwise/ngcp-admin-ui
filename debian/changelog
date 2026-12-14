@@ -1,3 +1,10 @@
+ngcp-admin-ui (12.5.1.117+0~mr12.5.1.117) unstable; urgency=medium
+
+  [ Nico Schedel ]
+  * [3439539] MT#65406 add missing data-cy for subscriber primary number field
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Mon, 14 Dec 2026 11:12:05 +0100
+
 ngcp-admin-ui (12.5.1.116+0~mr12.5.1.116) unstable; urgency=medium
 
   [ Debora Crescenzo ]
