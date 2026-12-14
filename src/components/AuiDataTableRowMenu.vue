@@ -7,6 +7,7 @@
                 v-if="menuItem.visible"
                 :key="menuItemIndex"
                 :icon="menuItem.icon"
+                :icon-size="menuItem.iconSize"
                 :label="menuItem.label"
                 :color="menuItem.color"
                 :icon-color="menuItem.color"

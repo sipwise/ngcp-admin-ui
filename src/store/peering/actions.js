@@ -1,5 +1,14 @@
-import { apiPostMinimal, apiPut, apiPutMinimal } from 'src/api/ngcpAPI'
+import {
+    apiDownloadFile,
+    apiPostMinimal,
+    apiPut,
+    apiPutMinimal
+} from 'src/api/ngcpAPI'
 import { ajaxGet } from 'src/api/ngcpPanelAPI'
+import {
+    OVERVIEW_DIRECTIONS,
+    normaliseDirection
+} from 'src/helpers/peering-overview'
 export async function createPeering ({ commit }, data) {
     return apiPostMinimal({ resource: 'v2/peerings/groups', data })
 }
@@ -45,4 +54,20 @@ export async function inboundRuleMoveDown ({ commit }, { peeringId, inboundrules
 }
 export async function inboundRuleMoveUp ({ commit }, { peeringId, inboundrulesId }) {
     await ajaxGet(`/peering/${peeringId}/inboundrules/${inboundrulesId}/up`)
+}
+export async function downloadOverviewCsv (context, { direction, params }) {
+    const normalisedDirection = normaliseDirection(direction)
+    await apiDownloadFile({
+        apiGetOptions: {
+            resource: `v2/${OVERVIEW_DIRECTIONS[normalisedDirection].resourcePath}`,
+            config: {
+                params,
+                headers: {
+                    Accept: 'text/csv'
+                }
+            }
+        },
+        defaultFileName: `peering_overview_${normalisedDirection}.csv`,
+        defaultContentType: 'text/csv'
+    })
 }

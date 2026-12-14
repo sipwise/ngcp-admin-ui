@@ -29,6 +29,7 @@ import maliciousCallRoutes from 'src/router/module-routes/malicious-call'
 import ncosLevelRoutes from 'src/router/module-routes/ncos-level'
 import ncosSetsRoutes from 'src/router/module-routes/ncos-sets'
 import peeringRoutes from 'src/router/module-routes/peering'
+import peeringOverview from 'src/router/module-routes/peering-overview'
 import phonebookEntryRoutes from 'src/router/module-routes/phonebook-entry'
 import resellerRoutes from 'src/router/module-routes/reseller'
 import rewriteRuleRoutes from 'src/router/module-routes/rewrite-rule'
@@ -90,35 +91,7 @@ const routes = [
             ...timeSetRoutes,
             ...ncosSetsRoutes,
             ...batchProvisioningRoutes,
-            {
-                name: 'peeringOverviewList',
-                path: '/peeringoverview',
-                component: () => import('pages/Proxy'),
-                meta: {
-                    $p: {
-                        operation: 'read',
-                        resource: 'tool.peeringoverview'
-                    },
-                    get label () {
-                        return i18n.global.t('Peering Overview')
-                    },
-                    icon: 'fas fa-binoculars',
-                    proxy: true,
-                    root: true
-                }
-            },
-            {
-                name: 'peeringOverviewCatchAll',
-                path: '/peeringoverview/:pathMatch(.*)',
-                component: () => import('pages/Proxy'),
-                meta: {
-                    $p: {
-                        operation: 'update',
-                        resource: 'tool.peeringoverview'
-                    },
-                    proxy: true
-                }
-            },
+            ...peeringOverview,
             {
                 name: 'licenseStatus',
                 path: '/license-status',
