@@ -71,7 +71,11 @@ import { useQuasar } from 'quasar'
 import AuiInvoiceTemplateVars from 'src/components/svgEdit/AuiInvoiceTemplateVars'
 import AuiSvgEditTemplate from 'src/components/svgEdit/AuiSvgEditTemplate'
 import { useInvoiceTemplates } from 'src/composables/useInvoiceTemplates'
-import { unescapeInvoiceTemplateDirectives } from 'src/helpers/invoice-templates'
+import {
+    unescapeInvoiceTemplateDirectives,
+    unwrapInvoiceTemplateLayer,
+    wrapInvoiceTemplateLayer
+} from 'src/helpers/invoice-templates'
 import { showGlobalErrorMessage, showGlobalSuccessMessage } from 'src/helpers/ui'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -102,7 +106,7 @@ const showVars = ref(false)
 onMounted(loadTemplate)
 
 async function loadTemplate () {
-    templateContent.value = await fetchInvoiceTemplateContent(templateId)
+    templateContent.value = wrapInvoiceTemplateLayer(await fetchInvoiceTemplateContent(templateId))
 }
 
 async function goBack () {
@@ -144,7 +148,7 @@ async function save () {
     }
     await uploadInvoiceTemplate({
         id: templateId,
-        content: unescapeInvoiceTemplateDirectives(svgContent)
+        content: unescapeInvoiceTemplateDirectives(unwrapInvoiceTemplateLayer(svgContent))
     })
     showGlobalSuccessMessage(t('Invoice template saved successfully'))
 }

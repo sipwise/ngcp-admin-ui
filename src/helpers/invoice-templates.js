@@ -63,6 +63,72 @@ export function unescapeInvoiceTemplateDirectives (svgContent) {
     )
 }
 
+const TEMPLATE_LAYER_CLASS = 'aui-invoice-template-layer'
+// elements SVGEdit expects as direct children of the root, they stay outside the editor layer
+const ROOT_ONLY_ELEMENTS = ['defs', 'metadata', 'style', 'title']
+
+function parseSvg (svgContent) {
+    const doc = new DOMParser().parseFromString(svgContent, 'image/svg+xml')
+    return doc.getElementsByTagName('parsererror').length ? null : doc
+}
+
+/**
+ * Wraps the content of a template into a single SVGEdit layer before loading it into the editor.
+ *
+ * SVGEdit moves every top-level `<g>` that is not a layer into a new layer appended at the end of the document,
+ * but leaves the top-level layout markers (`<!--@define-background-->`, `<!--@newpage-->`, ...) where they were.
+ * After saving, all markers ended up before the pages, which emptied the background definition and added a blank
+ * first page to the PDF. Inside one layer the markers keep their position, and every page stays selectable, as
+ * SVGEdit only allows selecting the elements of the current layer.
+ * The layer is removed again with {@link unwrapInvoiceTemplateLayer} before saving.
+ *
+ * @param {string} svgContent template content as returned by the API
+ * @returns {string} the wrapped content, or the content as is if it can't be parsed or is already wrapped
+ */
+export function wrapInvoiceTemplateLayer (svgContent) {
+    const doc = parseSvg(svgContent)
+    if (!doc) {
+        return svgContent
+    }
+    const root = doc.documentElement
+    const children = [...root.childNodes]
+    if (children.some((node) => node.nodeType === Node.ELEMENT_NODE && node.classList.contains(TEMPLATE_LAYER_CLASS))) {
+        return svgContent
+    }
+    const layer = doc.createElementNS(root.namespaceURI, 'g')
+    layer.setAttribute('class', `layer ${TEMPLATE_LAYER_CLASS}`)
+    const title = doc.createElementNS(root.namespaceURI, 'title')
+    title.textContent = i18n.global.t('Invoice Template')
+    layer.append(title)
+    children
+        .filter((node) => !(node.nodeType === Node.ELEMENT_NODE && ROOT_ONLY_ELEMENTS.includes(node.localName)))
+        .forEach((node) => layer.append(node))
+    root.append(layer)
+    return new XMLSerializer().serializeToString(doc)
+}
+
+/**
+ * Removes the layer added by {@link wrapInvoiceTemplateLayer}, keeping its content in place.
+ *
+ * @param {string} svgContent content returned by the editor
+ * @returns {string} the unwrapped content, or the content as is if it can't be parsed or has no such layer
+ */
+export function unwrapInvoiceTemplateLayer (svgContent) {
+    const doc = parseSvg(svgContent)
+    if (!doc) {
+        return svgContent
+    }
+    const layers = [...doc.documentElement.children].filter((element) => element.classList.contains(TEMPLATE_LAYER_CLASS))
+    if (!layers.length) {
+        return svgContent
+    }
+    layers.forEach((layer) => {
+        layer.querySelector(':scope > title')?.remove()
+        layer.replaceWith(...layer.childNodes)
+    })
+    return new XMLSerializer().serializeToString(doc)
+}
+
 const DATE_NOW_KEY = 'date_now()'
 
 /**

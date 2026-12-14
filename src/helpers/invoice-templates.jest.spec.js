@@ -1,3 +1,6 @@
+/**
+ * @jest-environment jsdom
+ */
 jest.mock('boot/i18n', () => ({ i18n: { global: { t: (key) => key } } }))
 
 import {
@@ -6,7 +9,9 @@ import {
     flattenInvoiceTemplateVars,
     getInvoiceTemplateMarkers,
     isResellerRequired,
-    unescapeInvoiceTemplateDirectives
+    unescapeInvoiceTemplateDirectives,
+    unwrapInvoiceTemplateLayer,
+    wrapInvoiceTemplateLayer
 } from 'src/helpers/invoice-templates'
 
 describe('isResellerRequired', () => {
@@ -74,6 +79,45 @@ describe('unescapeInvoiceTemplateDirectives', () => {
     it('handles double-quote entities and multiple directives', () => {
         const input = '[% date_now(format=&quot;%Y&quot;) %] [% invoice.serial %]'
         expect(unescapeInvoiceTemplateDirectives(input)).toBe('[% date_now(format="%Y") %] [% invoice.serial %]')
+    })
+})
+
+describe('wrapInvoiceTemplateLayer / unwrapInvoiceTemplateLayer', () => {
+    const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`
+    const template = svg(
+        '<!--@define-background--><g class="page"><title>Background</title></g><!--@end-->' +
+        '<g class="page"><title>Summary</title><!--@zones--></g>' +
+        '<!--@newpage--><g class="page"><title>CallList</title></g>'
+    )
+    const layer = (body) => `<g class="layer aui-invoice-template-layer"><title>Invoice Template</title>${body}</g>`
+
+    it('wraps the markers and pages into one layer, keeping their order', () => {
+        expect(wrapInvoiceTemplateLayer(template)).toBe(svg(layer(
+            '<!--@define-background--><g class="page"><title>Background</title></g><!--@end-->' +
+            '<g class="page"><title>Summary</title><!--@zones--></g>' +
+            '<!--@newpage--><g class="page"><title>CallList</title></g>'
+        )))
+    })
+
+    it('keeps the elements SVGEdit expects at the root outside the layer', () => {
+        expect(wrapInvoiceTemplateLayer(svg('<defs><clipPath id="c"/></defs><!--@newpage--><text>a</text>')))
+            .toBe(svg(`<defs><clipPath id="c"/></defs>${layer('<!--@newpage--><text>a</text>')}`))
+    })
+
+    it('restores the original structure on unwrap', () => {
+        expect(unwrapInvoiceTemplateLayer(wrapInvoiceTemplateLayer(template))).toBe(template)
+    })
+
+    it('does not wrap twice and leaves content without the layer as is on unwrap', () => {
+        const wrapped = wrapInvoiceTemplateLayer(template)
+        expect(wrapInvoiceTemplateLayer(wrapped)).toBe(wrapped)
+        expect(unwrapInvoiceTemplateLayer(template)).toBe(template)
+    })
+
+    it('returns the content as is when it is not valid xml', () => {
+        const input = '<svg><g class="page"></svg>'
+        expect(wrapInvoiceTemplateLayer(input)).toBe(input)
+        expect(unwrapInvoiceTemplateLayer(input)).toBe(input)
     })
 })
 
