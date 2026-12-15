@@ -4,10 +4,12 @@
             v-if="billingProfilePackageContext"
             ref="table"
             table-id="package-vouchers"
-            resource="profilepackages"
-            resource-base-path="package"
-            resource-type="ajax"
-            :resource-alt="resourceUrl"
+            row-key="id"
+            resource="vouchers"
+            resource-type="api"
+            :resource-default-filters="() => ({
+                package_id: billingProfilePackageContext.id
+            })"
             :resource-singular="$t('Vouchers')"
             title=""
             :columns="columns"
@@ -17,6 +19,14 @@
             :editable="true"
             :row-actions="rowActions"
             :show-header="false"
+            :search-criteria-config="[
+                {
+                    criteria: 'base64_code',
+                    label: $t('code'),
+                    component: 'input',
+                    wildcard: false
+                }
+            ]"
         />
     </aui-base-sub-context>
 </template>
@@ -26,6 +36,7 @@ import AuiDataTable from 'components/AuiDataTable'
 import AuiBaseSubContext from 'pages/AuiBaseSubContext'
 import billingProfilePackageContextMixin from 'src/mixins/data-context-pages/profile-packages'
 import dataTableColumn from 'src/mixins/data-table-column'
+import { mapGetters } from 'vuex'
 export default {
     name: 'AuiProfilePackagesDetailsVouchers',
     components: {
@@ -37,9 +48,7 @@ export default {
         billingProfilePackageContextMixin
     ],
     computed: {
-        resourceUrl () {
-            return `voucher/ajax/package/${this.billingProfilePackageContext.id}`
-        },
+        ...mapGetters('user', ['isReseller']),
         columns () {
             return [
                 this.idColumn,
@@ -60,8 +69,9 @@ export default {
                 {
                     name: 'reseller_name',
                     label: this.$t('Reseller'),
-                    field: 'reseller_name',
-                    sortable: true,
+                    field: 'reseller_id_expand.name',
+                    expand: 'reseller_id',
+                    sortable: false,
                     align: 'left'
                 },
                 {
@@ -92,7 +102,7 @@ export default {
                     sortable: true,
                     align: 'left'
                 }
-            ]
+            ].filter((column) => !this.isReseller || column.name !== 'reseller_name')
         }
     },
     methods: {
