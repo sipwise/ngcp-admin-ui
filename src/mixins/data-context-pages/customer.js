@@ -3,6 +3,37 @@ import { WAIT_PAGE } from 'src/constants'
 import dataContextPageMixin from 'src/mixins/data-context-page'
 import { mapWaitingActions } from 'vue-wait'
 
+export const CUSTOMER_BILLING_RELATIONS = {
+    billing_profiles: {
+        name: 'billingProfiles',
+        type: Array,
+        resources: {
+            profile_id: {
+                name: 'profile',
+                resource: 'billingprofiles'
+            },
+            network_id: {
+                name: 'network',
+                resource: 'billingnetworks'
+            }
+        }
+    },
+    all_billing_profiles: {
+        name: 'allBillingProfiles',
+        type: Array,
+        resources: {
+            profile_id: {
+                name: 'profile',
+                resource: 'billingprofiles'
+            },
+            network_id: {
+                name: 'network',
+                resource: 'billingnetworks'
+            }
+        }
+    }
+}
+
 export default {
     mixins: [dataContextPageMixin],
     data () {
@@ -33,36 +64,7 @@ export default {
             ]
         },
         customerContextRelations () {
-            return {
-                billing_profiles: {
-                    name: 'billingProfiles',
-                    type: Array,
-                    resources: {
-                        profile_id: {
-                            name: 'profile',
-                            resource: 'billingprofiles'
-                        },
-                        network_id: {
-                            name: 'network',
-                            resource: 'billingnetworks'
-                        }
-                    }
-                },
-                all_billing_profiles: {
-                    name: 'allBillingProfiles',
-                    type: Array,
-                    resources: {
-                        profile_id: {
-                            name: 'profile',
-                            resource: 'billingprofiles'
-                        },
-                        network_id: {
-                            name: 'network',
-                            resource: 'billingnetworks'
-                        }
-                    }
-                }
-            }
+            return CUSTOMER_BILLING_RELATIONS
         },
         customerContext () {
             return this.getDataContextObject(this.customerContextId)
