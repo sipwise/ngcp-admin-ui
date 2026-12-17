@@ -40,6 +40,7 @@ import { WAIT_PAGE } from 'src/constants'
 import { showGlobalSuccessMessage } from 'src/helpers/ui'
 import dataContext from 'src/mixins/data-context'
 import dataContextPageMixin from 'src/mixins/data-context-page'
+import { CUSTOMER_BILLING_RELATIONS } from 'src/mixins/data-context-pages/customer'
 import { mapWaitingActions } from 'vue-wait'
 import { mapState } from 'vuex'
 export default {
@@ -109,20 +110,36 @@ export default {
         billingProfile () {
             return _.get(this.dataContextObject, 'billing_profile_id_expand')
         },
+        customerRelatedObjects () {
+            // We are not using getDataContextRelatedObject because the id
+            // contains dots, which it reads as a path
+            return this.$store.state.page[`${this.dataContextObjectId}_ResourceRelatedObjects`]
+        },
         billingProfiles () {
-            return this.getDataContextRelatedObject('customerContext', 'billingProfiles')
+            return this.customerRelatedObjects?.billingProfiles
         },
         allBillingProfiles () {
-            return this.getDataContextRelatedObject('customerContext', 'allBillingProfiles')
+            return this.customerRelatedObjects?.allBillingProfiles
         },
         profilePackage () {
-            return _.get(this.dataContextObject, 'profile_package_id')
+            return _.get(this.dataContextObject, 'profile_package_id_expand')
         }
     },
     methods: {
         ...mapWaitingActions('customers', {
             updateCustomer: WAIT_PAGE
         }),
+        // overrides the mixin, which does not load relations
+        async dataContextLoad () {
+            await this.loadDataContext({
+                resource: this.dataContextResource,
+                resourceId: this.dataContextResourceId,
+                resourceExpand: this.dataContextResourceExpandOrdered,
+                resourceRelations: CUSTOMER_BILLING_RELATIONS,
+                resourceObjectId: this.dataContextObjectId,
+                resourceFilters: this.dataContextFilters
+            })
+        },
         async update (data) {
             try {
                 await this.updateCustomer(data)
