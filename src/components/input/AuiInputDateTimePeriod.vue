@@ -7,6 +7,7 @@
         >
             <aui-input-date-time
                 :value="data.start"
+                :label="labelStart"
                 :past-selectable="pastSelectable"
                 :error="errorStart"
                 :error-message="errorMessageStart"
@@ -19,6 +20,8 @@
         >
             <aui-input-date-time
                 :value="data.end"
+                :label="labelEnd"
+                :placeholder="placeholderEnd"
                 :past-selectable="false"
                 :past-threshold="data.start"
                 :disable="data.start === null"
@@ -45,6 +48,18 @@ export default {
         columnGutterSize: {
             type: String,
             default: 'md'
+        },
+        labelStart: {
+            type: String,
+            default: undefined
+        },
+        labelEnd: {
+            type: String,
+            default: undefined
+        },
+        placeholderEnd: {
+            type: String,
+            default: undefined
         },
         pastSelectable: {
             type: Boolean,

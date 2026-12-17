@@ -87,5 +87,8 @@ export const errorMessages = {
     },
     startWith (params) {
         return i18n.global.t('Input must start with "{string}"', { string: params.value.string })
+    },
+    contactReseller () {
+        return i18n.global.t('Must belong to the same reseller as the contact')
     }
 }

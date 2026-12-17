@@ -1,4 +1,4 @@
-import { contractLabel } from 'src/filters/resource'
+import { contractLabel, idAndNameLabel } from 'src/filters/resource'
 
 describe('contractLabel', () => {
     const contact = { id: 3, email: 'billing@example.com' }
@@ -38,5 +38,15 @@ describe('contractLabel', () => {
     it('returns null without a contract', () => {
         expect(contractLabel(null)).toBeNull()
         expect(contractLabel(undefined)).toBeNull()
+    })
+})
+
+describe('idAndNameLabel', () => {
+    it('shows id and name', () => {
+        expect(idAndNameLabel({ id: 12, name: 'Gold' })).toBe('#12 - Gold')
+    })
+
+    it.each([null, undefined])('shows only the id when the name is %p', (name) => {
+        expect(idAndNameLabel({ id: 12, name })).toBe('#12')
     })
 })
