@@ -2,7 +2,7 @@ import { CURRENCY_DEFAULT_LOCALE } from 'src/constants'
 
 export function idAndNameLabel (item) {
     if (item) {
-        return `#${item.id} - ${item.name}`
+        return item.name ? `#${item.id} - ${item.name}` : `#${item.id}`
     }
     return null
 }
