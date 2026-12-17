@@ -157,22 +157,13 @@
                         <q-item
                             v-for="(billingProfileItem, index) in allBillingProfilesItems"
                             :key="index"
-                            :active="isActiveBillingProfile(billingProfileItem, index)"
+                            :active="billingProfileItem.isCurrent"
                             :disable="loading"
                             class="q-px-md q-py-sm q-mb-xs bg-grey-1 rounded-borders"
                         >
                             <q-item-section avatar>
                                 <q-icon
-                                    v-if="index < customerContext?.billing_profiles.length"
-                                    name="date_range"
-                                />
-                                <q-icon
-                                    v-else-if="index === customerContext?.billing_profiles.length"
-                                    name="fas fa-hand-holding-usd"
-                                />
-                                <q-icon
-                                    v-else
-                                    name="remove"
+                                    :name="billingProfileItem.icon"
                                 />
                             </q-item-section>
                             <q-item-section>
@@ -183,7 +174,7 @@
                                     {{ $t('Network') }}: {{ billingProfileItem.network.label }}
                                 </q-item-label>
                                 <q-item-label class="text-weight-light">
-                                    {{ billingProfileItem.start }} - {{ billingProfileItem.end }}
+                                    {{ billingProfileItem.start || $t('No start date') }} - {{ billingProfileItem.end || $t('No end date') }}
                                 </q-item-label>
                             </q-item-section>
                         </q-item>
@@ -219,7 +210,13 @@
 import AuiEditButton from 'components/buttons/AuiEditButton'
 import AuiBaseSubContext from 'pages/AuiBaseSubContext'
 import AuiMasterDataItem from 'pages/subscriber-details/AuiMasterDataItem'
-import { billingNetworkLabel, billingProfileLabel } from 'src/filters/resource'
+import { billingNetworkLabel, billingProfileLabel, profilePackageLabel } from 'src/filters/resource'
+import {
+    BILLING_PROFILE_STATE,
+    BILLING_PROFILE_STATE_ICON,
+    billingProfileStart,
+    customerBillingProfileStates
+} from 'src/helpers/billing-profile'
 import customerContextMixin from 'src/mixins/data-context-pages/customer'
 
 export default {
@@ -307,10 +304,13 @@ export default {
             return `#${this.customerContext?.billing_profile_id} - ${this.customerContext?.billing_profile_id_expand?.name}`
         },
         customerProfilePackage () {
-            if (this.customerContext?.profile_package_id === null) {
+            if (!this.customerContext?.profile_package_id) {
                 return null
             }
-            return `#${this.customerContext?.profile_package_id} - ${this.customerContext?.profile_package_id_expand?.name}`
+            return profilePackageLabel({
+                id: this.customerContext.profile_package_id,
+                name: this.customerContext.profile_package_id_expand?.name
+            })
         },
         canEdit () {
             return this.$aclCan('update', 'entity.customers')
@@ -333,12 +333,13 @@ export default {
                     network: item.network?.id
                         ? `#${item.network.id} - ${item.network.name}`
                         : 'N/A',
-                    start: matchingSchedule?.start || '-',
-                    end: matchingSchedule?.stop || '-'
+                    start: matchingSchedule?.start || this.$t('No start date'),
+                    end: matchingSchedule?.stop || this.$t('No end date')
                 }
             })
         },
         allBillingProfilesItems () {
+            const states = customerBillingProfileStates(this.customerContext)
             return (this.customerContext?.all_billing_profiles ?? [])
                 .map((profile, index) => {
                     const allBillingExpanded = this.customerContextAllBillingProfiles?.[index]
@@ -359,18 +360,15 @@ export default {
                                 id: null,
                                 label: 'N/A'
                             },
-                        start: profile.start || profile.effective_start_time,
-                        end: profile.stop
+                        start: billingProfileStart(profile),
+                        end: profile.stop,
+                        icon: BILLING_PROFILE_STATE_ICON[states[index]],
+                        isCurrent: states[index] === BILLING_PROFILE_STATE.CURRENT
                     }
                 })
                 .filter(Boolean)
                 .reverse()
                 .slice(0, 5)
-        },
-        isActiveBillingProfile () {
-            return (billingProfileItem, index) => (
-                billingProfileItem.profile.id === this.customerContext?.billing_profile_id && index === this.customerContext?.billing_profiles.length
-            )
         }
     }
 }

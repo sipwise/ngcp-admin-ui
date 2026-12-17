@@ -160,7 +160,7 @@
                         <q-list class="q-pl-md">
                             <aui-master-data-item
                                 :label="$t('Actual profile package')"
-                                :value="customerContext?.profile_package_id_expand?.name"
+                                :value="actualProfilePackage"
                             />
 
                             <aui-master-data-item
@@ -188,6 +188,7 @@
 import AuiBaseSubContext from 'pages/AuiBaseSubContext'
 import AuiMasterDataItem from 'pages/subscriber-details/AuiMasterDataItem'
 import { WAIT_PAGE } from 'src/constants'
+import { profilePackageLabel } from 'src/filters/resource'
 import customerContextMixin from 'src/mixins/data-context-pages/customer'
 import { watch } from 'vue'
 import { mapWaitingActions } from 'vue-wait'
@@ -209,6 +210,15 @@ export default {
         ]),
         customerId () {
             return this.customerContext?.id
+        },
+        actualProfilePackage () {
+            if (!this.customerContext?.profile_package_id) {
+                return null
+            }
+            return profilePackageLabel({
+                id: this.customerContext.profile_package_id,
+                name: this.customerContext.profile_package_id_expand?.name
+            })
         },
         topUpVoucher () {
             return { name: 'topUpVoucher' }
