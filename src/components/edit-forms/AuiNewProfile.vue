@@ -99,6 +99,7 @@
                                         :label="$t('Active Billing Profile')"
                                         data-cy="aui-select-initial-billing-profile"
                                         store-generator-name="selectLazy/billingProfilesList"
+                                        :store-action-params="{ resellerId: formData.reseller_id }"
                                         :initial-option="billingProfilesInitialOption(index)"
                                         :error="v$.$error && v$.formData.initial_profiles.$each.$response.$errors[index].profile_id.length > 0"
                                         :error-message="$errMsg(v$.formData.initial_profiles.$each.$response.$errors[index].profile_id)"
@@ -115,6 +116,7 @@
                                         :label="$t('Active Billing Network')"
                                         data-cy="aui-select-initial-billing-network"
                                         store-generator-name="selectLazy/billingNetworksList"
+                                        :store-action-params="{ resellerId: formData.reseller_id }"
                                         :initial-option="billingNetworksInitialOption(index)"
                                         :error="v$.$error && v$.formData.initial_profiles.$each.$response.$errors[index].network_id.length > 0"
                                         :error-message="$errMsg(v$.formData.initial_profiles.$each.$response.$errors[index].network_id)"
@@ -341,6 +343,7 @@
                                         :label="$t('Active Billing Profile')"
                                         data-cy="aui-select-underrun-billing-profile"
                                         store-generator-name="selectLazy/billingProfilesList"
+                                        :store-action-params="{ resellerId: formData.reseller_id }"
                                         :initial-option="underrunProfilesInitialOption(index)"
                                         :error="v$.$error && v$.formData.underrun_profiles.$each.$response.$errors[index].profile_id.length > 0"
                                         :error-message="$errMsg(v$.formData.underrun_profiles.$each.$response.$errors[index].profile_id)"
@@ -357,6 +360,7 @@
                                         :label="$t('Active Billing Network')"
                                         data-cy="aui-select-underrun-billing-network"
                                         store-generator-name="selectLazy/billingNetworksList"
+                                        :store-action-params="{ resellerId: formData.reseller_id }"
                                         :initial-option="underrunNetworksInitialOption(index)"
                                         :error="v$.$error && v$.formData.underrun_profiles.$each.$response.$errors[index].network_id.length > 0"
                                         :error-message="$errMsg(v$.formData.underrun_profiles.$each.$response.$errors[index].network_id)"
@@ -457,6 +461,7 @@
                                         :label="$t('Active Billing Profile')"
                                         data-cy="aui-select-topup-billing-profile"
                                         store-generator-name="selectLazy/billingProfilesList"
+                                        :store-action-params="{ resellerId: formData.reseller_id }"
                                         :initial-option="topupProfilesInitialOption(index)"
                                         :error="v$.$error && v$.formData.topup_profiles.$each.$response.$errors[index].profile_id.length > 0"
                                         :error-message="$errMsg(v$.formData.topup_profiles.$each.$response.$errors[index].profile_id)"
@@ -473,6 +478,7 @@
                                         :label="$t('Active Billing Network')"
                                         data-cy="aui-select-topup-billing-network"
                                         store-generator-name="selectLazy/billingNetworksList"
+                                        :store-action-params="{ resellerId: formData.reseller_id }"
                                         :initial-option="topupNetworksInitialOption(index)"
                                         :error="v$.$error && v$.formData.topup_profiles.$each.$response.$errors[index].network_id.length > 0"
                                         :error-message="$errMsg(v$.formData.topup_profiles.$each.$response.$errors[index].network_id)"
@@ -539,6 +545,8 @@ import {
     billingNetworkLabel,
     billingProfileLabel
 } from 'src/filters/resource'
+import { hasPackageProfiles, withoutPackageProfiles } from 'src/helpers/profile-package'
+import { showGlobalWarningMessage } from 'src/helpers/ui'
 import resellerFormMixin from 'src/mixins/reseller-form'
 import { mapGetters } from 'vuex'
 export default {
@@ -836,6 +844,19 @@ export default {
         }
     },
     methods: {
+        resellerIdUpdate (resellerId) {
+            const isChanged = resellerId !== this.formData.reseller_id
+            this.formData.reseller_id = resellerId
+            if (isChanged && resellerId) {
+                this.clearPackageProfiles()
+            }
+        },
+        clearPackageProfiles () {
+            if (!this.hasEntityData && hasPackageProfiles(this.formData)) {
+                this.formData = withoutPackageProfiles(this.formData)
+                showGlobalWarningMessage(this.$t('Billing profiles and networks were cleared because the reseller changed.'))
+            }
+        },
         addBilling () {
             this.formData.initial_profiles.push({
                 profile_id: null,

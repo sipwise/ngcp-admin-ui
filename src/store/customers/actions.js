@@ -10,20 +10,7 @@ import {
     apiPutMinimal
 } from 'src/api/ngcpAPI'
 
-export async function createCustomer ({ commit }, data) {
-    data.billing_profile_definition = 'profiles'
-    if (data.billing_profile_id) {
-        data.billing_profiles = [
-            {
-                profile_id: data.billing_profile_id,
-                network_id: null,
-                start: null,
-                stop: null
-            },
-            ...data.billing_profiles
-        ]
-        delete data.billing_profile_id
-    }
+export async function createCustomer (context, data) {
     await apiPost({
         resource: 'customers',
         data
@@ -31,34 +18,15 @@ export async function createCustomer ({ commit }, data) {
 }
 
 export async function updateCustomer (context, payload) {
-    const resourceId = payload.id
-    delete payload.id
-    payload.billing_profile_definition = 'profiles'
-    if (Object.hasOwn(payload, 'profile_package_id')) {
-        const profilePackageId = payload.profile_package_id
-        delete payload.profile_package_id
-        await apiPatchReplace({
-            resource: 'customers',
-            resourceId,
-            field: 'profile_package_id',
-            value: profilePackageId
-        })
+    const { id, ...changes } = payload
+    const operations = Object.entries(changes).map(([field, value]) => ({
+        op: 'replace',
+        path: `/${field}`,
+        value
+    }))
+    if (operations.length > 0) {
+        await apiPatchField(`customers/${id}`, operations)
     }
-    if (Object.hasOwn(payload, 'billing_profile_id')) {
-        const billingProfileId = payload.billing_profile_id
-        delete payload.billing_profile_id
-        await apiPatchReplace({
-            resource: 'customers',
-            resourceId,
-            field: 'billing_profile_id',
-            value: billingProfileId
-        })
-    }
-    return apiPut({
-        resource: 'customers',
-        resourceId,
-        data: payload
-    })
 }
 
 export async function downloadPhonebookCSV (context, customerId = 0) {
