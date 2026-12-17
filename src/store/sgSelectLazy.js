@@ -32,6 +32,7 @@ export function gSelectLazyGenerator (storeModule, configItem) {
         name: '',
         accumulateData: true,
         apiOptions: {},
+        fetchListFn: apiGetList,
         actionPayloadTransformationFn: undefined,
         defaultOptionsGetterFn: undefined,
         injectOptionForEmptyList: false
@@ -156,7 +157,7 @@ function createActions (storeModule, names, config) {
         storeDataName, storeDataTotalCountName, storeRequestParamsName
     } = names
 
-    const { name: generatorName, actionPayloadTransformationFn, accumulateData, apiOptions } = config
+    const { name: generatorName, actionPayloadTransformationFn, accumulateData, apiOptions, fetchListFn } = config
 
     checkExistence({
         storeModule, element: 'actions', subElement: actionName, generatorName
@@ -200,7 +201,7 @@ function createActions (storeModule, names, config) {
                         const startPage = Math.min(state[storeRequestParamsName].page + 1, params.page)
                         const endPage = Math.max(state[storeRequestParamsName].page - 1, params.page)
                         for (let page = startPage; page <= endPage; page++) {
-                            await apiGetList({
+                            await fetchListFn({
                                 ...apiOptions,
                                 params: {
                                     ...params,
@@ -220,14 +221,14 @@ function createActions (storeModule, names, config) {
                         }
                     }
 
-                    let response = await apiGetList({
+                    let response = await fetchListFn({
                         ...apiOptions,
                         params
                     })
 
                     if (!invalidateCache && response.totalItems !== state[storeDataTotalCountName]) {
                         // "totalItems" changed, so something changed on backend side and we should reload all cached items
-                        response = await apiGetList({
+                        response = await fetchListFn({
                             ...apiOptions,
                             params: {
                                 ...params,
