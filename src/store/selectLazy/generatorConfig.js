@@ -3,6 +3,7 @@ import {
     groupFilterPayloadTransformation,
     resellerPayloadTransformation
 } from 'src/api/common'
+import { apiGetListByResellerAndUnassigned } from 'src/api/list-by-reseller'
 import {
     billingProfileLabel,
     callForwardParamSetLabel,
@@ -66,6 +67,7 @@ export default {
             apiOptions: {
                 resource: 'billingnetworks'
             },
+            fetchListFn: apiGetListByResellerAndUnassigned,
             actionPayloadTransformationFn,
             defaultOptionsGetterFn (item) {
                 return {
@@ -79,6 +81,7 @@ export default {
             apiOptions: {
                 resource: 'profilepackages'
             },
+            fetchListFn: apiGetListByResellerAndUnassigned,
             actionPayloadTransformationFn,
             defaultOptionsGetterFn (item) {
                 return {
