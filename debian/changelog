@@ -1,3 +1,10 @@
+ngcp-admin-ui (12.5.1.118+0~mr12.5.1.118) unstable; urgency=medium
+
+  [ Debora Crescenzo ]
+  * [a26ccfb] MT#67001 Customers: fix billing methods and reseller mismatches
+
+ -- Sipwise Jenkins Builder <jenkins@sipwise.com>  Fri, 18 Dec 2026 15:20:13 +0100
+
 ngcp-admin-ui (12.5.1.117+0~mr12.5.1.117) unstable; urgency=medium
 
   [ Nico Schedel ]
